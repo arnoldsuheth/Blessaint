@@ -1809,6 +1809,11 @@
   html.bls-fixos-ocultos .player,html.bls-fixos-ocultos .bls-voltar,html.bls-fixos-ocultos .player-painel{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-14px);transition:opacity .25s,transform .25s,visibility 0s linear .25s}
   /* faixa escura atrás deles quando voltam no meio da página: o texto passa por baixo da faixa, não por baixo dos botões */
   html.bls-rolou::after{content:"";position:fixed;left:0;right:0;top:0;height:64px;z-index:59;pointer-events:none;background:rgba(17,17,17,.94);border-bottom:1px solid rgba(242,237,224,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity .25s,transform .25s}
+  /* na faixa: VOLTAR e player centralizados entre si e na faixa */
+  html.bls-rolou::after{height:72px}
+  html.bls-rolou .bls-voltar{top:18px}
+  html.bls-rolou .player{top:13px}
+  html.bls-rolou .player-painel{top:80px}
   html.bls-rolou.bls-fixos-ocultos::after{opacity:0;transform:translateY(-100%)}
   /* 2) Áreas de toque de pelo menos 44 px: uma "sombra invisível" maior em volta de cada botão, sem mudar o desenho */
   .menu a::before{content:"";position:absolute;left:50%;top:50%;width:max(calc(100% + 10px),44px);height:44px;transform:translate(-50%,-50%)}
@@ -1817,8 +1822,17 @@
   .redes{gap:0}
   .redes a{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-10px 0}
   .rodape-links{margin-top:0}
-  .rodape-links a,.rodape-links .bls-cookies-link{display:inline-block;padding-top:14px;padding-bottom:14px}
+  .rodape-links a,.rodape-links .bls-cookies-link{display:inline-block;padding-top:14px;padding-bottom:14px;line-height:16px}
   .frete-bls input{padding-top:12px;padding-bottom:12px}
+  /* links dentro de frases e links soltos: área de toque de 44 px sem mudar o texto */
+  main p a:not(.botao):not(.comprar),.ob .links a{position:relative;white-space:nowrap}
+  main p a:not(.botao):not(.comprar)::before,.ob .links a::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
+  /* tamanhos P/M/G/GG da janela do produto */
+  .v360-tamanhos{gap:10px}
+  .v360-tamanhos span{position:relative}
+  .v360-tamanhos span::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
+  /* Drop: COMPRAR e ESGOTADO com 44 px e da mesma altura */
+  .produto .comprar{min-height:44px;box-sizing:border-box}
   .v360-fechar{top:5px;right:6px;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;line-height:1}
   /* COMPRAR do card 3D: mais alto (no card da frente passa de 44 px na tela) */
   .v360-card .comprar{min-height:32px;box-sizing:border-box}
@@ -1827,6 +1841,7 @@
   .v360-card .comprar{margin-top:auto}
   .v360-info{margin-bottom:8px}
   .v360-anel{height:362px}
+  .v360-cena{height:900px}
   /* 3) Carrossel: nome da peça e etiqueta não se encostam e nada sai do card */
   .v360-info{gap:4px 6px;align-items:flex-start;flex-wrap:wrap}
   .v360-info>div:first-child{flex:1 1 min-content}
@@ -1837,15 +1852,25 @@
   .produto h3{line-height:1.2;min-height:2.4em}
   @media (max-width:700px){
     /* celular: o VOLTAR e o player sobem para o canto de cima quando o menu já saiu da tela */
-    html.bls-rolou .player,html.bls-rolou .bls-voltar{top:10px}
-    html.bls-rolou .player-painel{top:54px}
+    html.bls-rolou::after{height:64px}
+    html.bls-rolou .bls-voltar{top:18px}
+    html.bls-rolou .player{top:12px}
+    html.bls-rolou .player-painel{top:60px}
+    /* rodapé no celular: 2 colunas compactas, cada link com 44 px de toque (os pontinhos somem) */
+    .rodape-links{display:flex;flex-wrap:wrap;justify-content:center;max-width:360px;margin-left:auto;margin-right:auto;font-size:0}
+    .rodape-links a,.rodape-links .bls-cookies-link{flex:0 0 50%;font-size:13px;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0}
+    /* cena do carrossel mais alta: folga entre os cards e o ARRASTE PARA GIRAR */
+    .v360-cena{height:580px}
+    .v360-inclina{transform:translateY(-60px) rotateX(-10deg) rotateZ(-7deg)}
     /* longe o bastante do menu para os toques não se misturarem */
     .player,.bls-voltar{top:60px}
+    /* mais folga até a moldura do logo */
+    .bls-voltar{left:6px;padding-left:6px;padding-right:7px;letter-spacing:1px}
     .player-painel{top:104px}
     /* logo do Spotify e play: espaço para cada um ter 44 px de toque, sem o player encostar no logo da marca */
-    .player{gap:12px;right:8px;padding-left:6px}
-    .player-painel{right:8px}
-    .player-logo::before{transform:translate(calc(-50% - 7px),-50%)}
+    .player{gap:10px;right:6px;padding-left:4px}
+    .player-painel{right:6px}
+    .player-logo::before{transform:translate(calc(-50% - 9px),-50%)}
     .frete-bls{margin-left:20px;margin-right:20px}
     .v360-anel{width:160px;height:324px}
     /* no card pequeno do celular: nome e preço em cima, etiqueta embaixo (igual em todos os cards) */
