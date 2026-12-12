@@ -309,13 +309,28 @@ dialog .mb{padding-bottom:20px}
 .seg button{min-height:44px}
 .btn.small{min-height:44px;min-width:44px}
 .gnav button{min-width:44px;min-height:44px}
+
+/* 2ª rodada (12/12/2026) */
+/* Estoque: mesma grade em todos os cartões (Cor ocupa o resto; P, M, G, GG e editar com largura fixa) */
+.modelo .grade{table-layout:fixed}
+.modelo .grade th:nth-child(n+2):not(:last-child),.modelo .grade td:nth-child(n+2):not(:last-child){width:38px}
+.modelo .grade th:last-child,.modelo .grade td:last-child{width:68px;text-align:right}
+.modelo .grade td:first-child{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){.modelo .grade th:nth-child(n+2):not(:last-child),.modelo .grade td:nth-child(n+2):not(:last-child){width:28px}.modelo .grade th:last-child,.modelo .grade td:last-child{width:56px}.modelo .grade .mini{padding:0 6px}}
+/* barra flutuante (voltar, início, avançar): no PC vai para o canto de baixo da barra lateral, fora do conteúdo */
+@media(min-width:900px){.gnav{right:auto!important;left:16px!important;bottom:16px!important}}
+/* no celular: a barra vira uma faixa lisa colada em cima das abas de baixo (espaço reservado), sem flutuar por cima dos cartões */
+@media(max-width:899px){
+ .gnav{left:0!important;right:0!important;bottom:calc(71px + env(safe-area-inset-bottom,0px))!important;border-radius:0!important;justify-content:flex-end;padding:4px 14px!important;background:var(--dlg-fundo)!important;border:0!important;border-top:1px solid var(--line)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
+}
 </style>
 <style id="trava-lateral">html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}</style><style id="regra-tela-fixa">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;overscroll-behavior-x:none}</style></head>
 <body>
 <div id="app"></div>
 <dialog id="dlg"></dialog>
 <div id="toast" class="toast hidden" role="status"></div>
-<script src="abertura.js?v=6b1dccdd"></script>
-<script src="app.js?v=6b1dccdd"></script>
+<script src="abertura.js?v=6b1dd87e"></script>
+<script src="app.js?v=6b1dd87e"></script>
 </body>
 </html>
