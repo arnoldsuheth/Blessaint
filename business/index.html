@@ -37,6 +37,8 @@ a{color:inherit}
 .field{display:grid;gap:6px;font-size:13px;color:var(--muted);font-weight:500}
 .pw{position:relative}.pw input{padding-right:48px}.pw button{position:absolute;right:4px;top:4px;bottom:4px;width:42px;color:var(--muted)}
 .check{display:flex;gap:9px;align-items:center;font-size:14px;color:var(--muted)}.check input{width:20px;height:20px;accent-color:#fff}
+/* toque de 44 px (revisão 12/12): o olho da senha e o "Lembrar neste aparelho" ficam fáceis de tocar, sem mudar o desenho */
+.pw button{right:2px;top:calc(50% - 22px);bottom:auto;width:44px;height:44px}.check{min-height:44px}
 .err{min-height:18px;color:var(--bad);font-size:13px;text-align:center}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
 .steps{padding-left:20px;display:grid;gap:6px;font-size:13px;line-height:1.5}.steps code{font-size:12px;background:#ffffff14;padding:1px 5px;border-radius:5px;word-break:break-all}
@@ -293,7 +295,7 @@ html[data-tema=linho] .bb-hero{background:radial-gradient(ellipse at 50% 0%,rgba
 <div id="app"></div>
 <dialog id="dlg"></dialog>
 <div id="toast" class="toast hidden" role="status"></div>
-<script src="abertura.js?v=6afce9a5"></script>
-<script src="app.js?v=6afce9a5"></script>
+<script src="abertura.js?v=6b1d92d7"></script>
+<script src="app.js?v=6b1d92d7"></script>
 </body>
 </html>

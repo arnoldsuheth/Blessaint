@@ -32,7 +32,7 @@
   if(document.getElementById('bb-abre'))return;
   var st=document.createElement('style');st.id='bb-abre-css';st.textContent=css;document.head.appendChild(st);
   var el=document.createElement('div');el.id='bb-abre';el.setAttribute('role','presentation');
-  el.innerHTML='<canvas></canvas><span class="anel"></span><div class="marca"><img src="'+LOGO+'" alt="BLESSAINT Business"></div><p class="frase">'+frase()+'</p><span class="pular">toque para pular</span>';
+  el.innerHTML='<canvas></canvas><span class="anel"></span><div class="marca"><img src="'+LOGO+'" alt="BLESSAINT Business"></div><p class="frase">'+frase()+'</p><span class="pular">'+(matchMedia('(hover: hover) and (pointer: fine)').matches?'clique para pular':'toque para pular')+'</span>';
   document.body.appendChild(el);
   var acabou=false,ts=[],raf=0;
   function fim(){if(acabou)return;acabou=true;ts.forEach(clearTimeout);cancelAnimationFrame(raf);el.classList.add('sai');setTimeout(function(){try{dispatchEvent(new Event('bb-replay'))}catch(e){}},200);setTimeout(function(){el.remove();st.remove()},850)}
