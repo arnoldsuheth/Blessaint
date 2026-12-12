@@ -1853,7 +1853,7 @@
   @media (max-width:700px){
     /* celular: o VOLTAR e o player sobem para o canto de cima quando o menu já saiu da tela */
     html.bls-rolou::after{height:64px}
-    html.bls-rolou .bls-voltar{top:18px}
+    html.bls-rolou .bls-voltar{top:12px}
     html.bls-rolou .player{top:12px}
     html.bls-rolou .player-painel{top:60px}
     /* rodapé no celular: 2 colunas compactas, cada link com 44 px de toque (os pontinhos somem) */
@@ -1865,7 +1865,9 @@
     /* longe o bastante do menu para os toques não se misturarem */
     .player,.bls-voltar{top:60px}
     /* mais folga até a moldura do logo */
-    .bls-voltar{left:6px;padding-left:6px;padding-right:7px;letter-spacing:1px}
+    /* VOLTAR: letra de 10 px, mesma altura do player (40 px) e 14 px de folga do logo */
+    .bls-voltar{left:6px;height:40px;box-sizing:border-box;padding-left:5px;padding-right:6px;gap:3px;font-size:10px;letter-spacing:.5px}
+    .bls-voltar svg{width:12px;height:12px}
     .player-painel{top:104px}
     /* logo do Spotify e play: espaço para cada um ter 44 px de toque, sem o player encostar no logo da marca */
     .player{gap:10px;right:6px;padding-left:4px}
