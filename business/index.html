@@ -289,13 +289,33 @@ html[data-tema=linho] .bb-hero{background:radial-gradient(ellipse at 50% 0%,rgba
 .meta-ic .mi-s{animation:bbMiSeta 2.4s ease-in-out infinite}
 @keyframes bbMiAnel{0%,100%{opacity:1;transform:scale(1)}60%{opacity:.35;transform:scale(1.12)}}
 @keyframes bbMiSeta{0%,100%{transform:translate(0,0)}20%{transform:translate(2px,-2px)}35%{transform:none}}
+
+/* ===== Revisão profunda (12/12/2026) ===== */
+/* 4.1 Estoque: no celular a tabela de tamanhos ocupa a largura toda embaixo da foto (o "editar" não sai mais da tela) */
+@media(max-width:700px){.modelo .mod-info{display:contents}.modelo .mod-head{grid-column:2;min-width:0}.modelo .grade{grid-column:1/-1}}
+/* 4.6 selo "42 un." sempre numa linha */
+.tag{white-space:nowrap}
+/* 4.4 Nova venda: janela no centro e barra Cancelar/Salvar com fundo cheio (não cobre mais Situação e Desconto) */
+dialog{margin:auto}
+.mf,.mh{background:var(--dlg-fundo,#141414)}
+:root{--dlg-fundo:#141414}html[data-tema=linho]{--dlg-fundo:var(--chao)}
+dialog .mb{padding-bottom:20px}
+/* 4.7 botão de tema com ícone SVG */
+.tema-btn svg{flex:none}
+/* botões com pelo menos 44 px */
+.tema-btn{height:44px}
+.mini{min-height:44px;min-width:44px;padding:0 10px}
+.ver{min-height:44px;display:inline-flex;align-items:center}
+.seg button{min-height:44px}
+.btn.small{min-height:44px;min-width:44px}
+.gnav button{min-width:44px;min-height:44px}
 </style>
 <style id="trava-lateral">html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}</style><style id="regra-tela-fixa">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;overscroll-behavior-x:none}</style></head>
 <body>
 <div id="app"></div>
 <dialog id="dlg"></dialog>
 <div id="toast" class="toast hidden" role="status"></div>
-<script src="abertura.js?v=6b1d92d7"></script>
-<script src="app.js?v=6b1d92d7"></script>
+<script src="abertura.js?v=6b1dccdd"></script>
+<script src="app.js?v=6b1dccdd"></script>
 </body>
 </html>
