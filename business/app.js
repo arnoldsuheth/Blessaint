@@ -17,6 +17,7 @@ const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pl=(n,um,varios)=>n+' '+(Number(n)===1?um:varios); // 12/12/2026: plural certo (1 peça, 2 peças)
 const money=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const toCents=v=>Math.round(Number(String(v).replace(/\./g,'').replace(',','.'))*100)||0;
 const fromCents=c=>c?(c/100).toFixed(2).replace('.',','):'';
@@ -134,7 +135,7 @@ const TABS=[['inicio','Início','home'],['estoque','Estoque','box'],['vendas','V
 let tab=(location.hash.slice(1)||'inicio');if(!TABS.some(t=>t[0]===tab))tab='inicio';
 let filtro={estoque:'',vendas:'mes',orc:'Aberto',fin:''};
 function shell(){app.innerHTML=`<header class="top"><span class="bb-topo-logo"><img src="${LOGO}" alt="BLESSAINT Business"></span><span class="sync" id="sync"></span><button type="button" class="tema-btn" id="temaBtn" aria-label="Mudar tema">${temaNome()}</button></header><img class="coracao-fundo" src="../img/enfeites/coracao.png" alt="" aria-hidden="true"><main id="main"></main><nav class="tabs" aria-label="Seções">${TABS.map(([id,l,i])=>`<button data-tab="${id}">${svg(i)}<span>${l}</span></button>`).join('')}</nav>`;
- $('#temaBtn').onclick=()=>{const l=document.documentElement.dataset.tema!=='linho';if(l)document.documentElement.dataset.tema='linho';else delete document.documentElement.dataset.tema;try{localStorage.setItem('bb_tema',l?'linho':'noite')}catch(e){}$('#temaBtn').textContent=temaNome()};
+ $('#temaBtn').onclick=()=>{const l=document.documentElement.dataset.tema!=='linho';if(l)document.documentElement.dataset.tema='linho';else delete document.documentElement.dataset.tema;try{localStorage.setItem('bb_tema',l?'linho':'noite')}catch(e){}$('#temaBtn').innerHTML=temaNome()};
  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;history.replaceState(null,'','#'+tab);render();scrollTo(0,0)});setSync(syncState)}
 
 function navIr(t){navPorHist=true;tab=t;history.replaceState(null,'','#'+tab);render();scrollTo(0,0)}
@@ -143,7 +144,10 @@ function pintarNav(){let n=document.getElementById('gnav');if(!n){n=document.cre
  n.onclick=e=>{const b=e.target.closest('[data-n]');if(!b||b.disabled)return;const a=b.dataset.n;
   if(a==='voltar'&&navBack.length){navFwd.push(tab);navIr(navBack.pop())}else if(a==='avancar'&&navFwd.length){navBack.push(tab);navIr(navFwd.pop())}else if(a==='inicio'&&tab!=='inicio'){tab='inicio';history.replaceState(null,'','#inicio');render();scrollTo(0,0)}else if(a==='inicio')scrollTo({top:0,behavior:'smooth'})}}
  n.querySelector('[data-n=voltar]').disabled=!navBack.length;n.querySelector('[data-n=avancar]').disabled=!navFwd.length;n.querySelector('[data-n=inicio]').classList.toggle('on',tab==='inicio')}
-function temaNome(){return document.documentElement.dataset.tema==='linho'?'☾ Noite':'☀ Linho'}
+// 12/12/2026: sol e lua em SVG (sem emoji), na cor do texto do botão
+const ICO_SOL='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const ICO_LUA='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+function temaNome(){return document.documentElement.dataset.tema==='linho'?ICO_LUA+'<span>Noite</span>':ICO_SOL+'<span>Linho</span>'}
 const ANJOS={inicio:['1','top:70px;right:-70px',1],estoque:['2','top:140px;left:-60px',1],vendas:['3','bottom:110px;right:-90px',1],orcamentos:['4','top:90px;left:-50px',-1],financas:['1','bottom:120px;left:-80px',-1],ajustes:['2','top:120px;right:-50px',-1]};
 function pintarAnjo(){return;const el=document.getElementById('anjo');if(!el)return;const [n,pos,fx]=ANJOS[tab]||ANJOS.inicio;const src='../img/anjos/anjo-'+n+'.webp';el.style.cssText=pos+';--fx:'+fx;if(!el.src.endsWith(src))el.src=src}
 let navAtual=null,navBack=[],navFwd=[],navPorHist=false;
@@ -175,8 +179,8 @@ function secInvest(){const n=numeros();if(!n.investido&&!n.vendidoTot)return '';
   <div class="inv-top"><div><small>Investido em produção</small><strong data-conta="${n.investido/100}" data-fmt="brl">${money(n.investido)}</strong><span>${money(n.pago)} já pago</span></div><div class="inv-pctbox"><small>Já voltou</small><strong class="inv-pct" data-conta="${n.recuperado}" data-fmt="pct">${n.recuperado}%</strong></div><div class="inv-lucro"><small>Lucro previsto</small><strong class="okc" data-conta="${n.lucroPrev/100}" data-fmt="brl">${money(n.lucroPrev)}</strong><span>se vender todo o estoque</span></div></div>
   <div class="inv-bar2" style="--p:${Math.max(1.5,n.recuperado)}%"><div class="trilha"><span class="grade"></span><i class="enche"><span class="listras"></span><span class="ponta"></span></i><span class="scan"></span></div>
    <div class="marcas"><span style="left:0">0</span><span style="left:25%">25%</span><span style="left:50%">50%</span><span style="left:75%">75%</span><span style="left:100%" class="m-fim"><svg viewBox="0 0 16 16" width="13" height="13"><path d="M3 15V2M3 2.5h9l-2 3 2 3H3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>pago</span></div></div>
-  <div class="inv-sub"><span>${n.recuperado}% do investimento já voltou em vendas (${money(n.vendidoTot)})</span><span>${n.falta?'Faltam <b>'+n.pecasFalta+' peças</b> para pagar o investimento':'<b>Investimento pago!</b> Daqui pra frente é lucro'}</span></div>
-  <div class="inv-sub"><span>Estoque vale ${money(n.emEstoque)} em preço de venda · ${n.pecas} peças</span><span class="go-t">ver finanças ›</span></div></button></div>`}
+  <div class="inv-sub"><span>${n.recuperado}% do investimento já voltou em vendas (${money(n.vendidoTot)})</span><span>${n.falta?'Faltam <b>'+pl(n.pecasFalta,'peça','peças')+'</b> para pagar o investimento':'<b>Investimento pago!</b> Daqui pra frente é lucro'}</span></div>
+  <div class="inv-sub"><span>Estoque vale ${money(n.emEstoque)} em preço de venda · ${pl(n.pecas,'peça','peças')}</span><span class="go-t">ver finanças ›</span></div></button></div>`}
 
 
 /* ---------- Próximos passos automáticos (30/10/2026) ---------- */
@@ -206,10 +210,10 @@ function vInicio(){const k=mesKey(today()),r=mesResumo(k);
  const _h=new Date().getHours();return `<section class="bb-hero"><span class="bb-hero-borda" aria-hidden="true"></span><div class="bb-hero-logo" aria-hidden="true"></div>
  <p class="bb-hero-eyebrow">${_h<12?'Bom dia':_h<18?'Boa tarde':'Boa noite'} · resumo de ${new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</p><h1 class="bb-ola">Olá, Arnold</h1>
  <figure class="bb-verso"><blockquote>“${esc(pv)}”</blockquote><figcaption>${pr}</figcaption></figure></section>
- <div class="grid4"><button class="kpi go" data-go="vendas:mes"><small>Vendido no mês</small><strong>${money(r.rec)}</strong><span>${r.pecas} peça(s) · ${r.vendas.length} venda(s) ›</span></button>
+ <div class="grid4"><button class="kpi go" data-go="vendas:mes"><small>Vendido no mês</small><strong>${money(r.rec)}</strong><span>${pl(r.pecas,'peça','peças')} · ${pl(r.vendas.length,'venda','vendas')} ›</span></button>
  <button class="kpi go" data-go="vendas:mes"><small>Lucro do mês</small><strong class="${lm<0?'badc':'okc'}">${money(lm)}</strong><span>vendas − custo das peças ›</span></button>
  <button class="kpi go" data-go="vendas:pend"><small>A receber</small><strong>${money(aReceber)}</strong><span>vendas pendentes ›</span></button>
- <button class="kpi go" data-go="estoque"><small>Peças em estoque</small><strong>${S.products.reduce((a,p)=>a+totalStock(p),0)}</strong><span>${modelos().length} modelo(s) · ${S.products.length} cores ›</span></button></div>
+ <button class="kpi go" data-go="estoque"><small>Peças em estoque</small><strong>${S.products.reduce((a,p)=>a+totalStock(p),0)}</strong><span>${pl(modelos().length,'modelo','modelos')} · ${pl(S.products.length,'cor','cores')} ›</span></button></div>
  <div class="row" style="margin-top:14px"><button class="btn main" data-act="nova-venda">${svg('plus',18)} Nova venda</button><button class="btn" data-act="entrada-estoque">${svg('box',18)} Entrada de estoque</button></div>
  ${secMeta(k,r)}
  ${secProximos()}
@@ -226,7 +230,7 @@ function secMeta(k,r){const g=metaDe(k),nome=new Date(k+'-15T12:00:00').toLocale
  if(!g)return `<button class="card meta go vazia" data-act="meta"><span class="meta-ic"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle class="mi-a" cx="16" cy="16" r="11"/><circle class="mi-b" cx="16" cy="16" r="6.5"/><circle cx="16" cy="16" r="2.2" fill="currentColor"/><path class="mi-s" d="M16 16l9-9M21.5 6.5l3.5.2.2 3.4"/></svg></span><span><b>Definir a meta de ${nome}</b><small>Quantas peças e quanto quer vender este mês</small></span><span class="prox-go">›</span></button>`;
  const pp=g.pecas?Math.min(100,Math.round(r.pecas/g.pecas*100)):0,pv=g.valor?Math.min(100,Math.round(r.rec/g.valor*100)):0;
  const dias=new Date(+k.slice(0,4),+k.slice(5),0).getDate(),hoje=+today().slice(8),restam=Math.max(1,dias-hoje+1),faltaP=Math.max(0,(g.pecas||0)-r.pecas);
- return `<button class="card meta go" data-act="meta"><div class="meta-h"><b>Meta de ${nome}</b><small>${faltaP?'faltam '+faltaP+' peça(s) · '+(Math.ceil(faltaP/restam*10)/10).toString().replace('.',',')+' por dia':'meta de peças batida!'}</small></div>
+ return `<button class="card meta go" data-act="meta"><div class="meta-h"><b>Meta de ${nome}</b><small>${faltaP?(faltaP===1?'falta 1 peça':'faltam '+faltaP+' peças')+' · '+(Math.ceil(faltaP/restam*10)/10).toString().replace('.',',')+' por dia':'meta de peças batida!'}</small></div>
   ${g.pecas?`<div class="meta-l"><span>Peças</span><div class="inv-bar"><i style="width:${pp}%"></i></div><span>${r.pecas}/${g.pecas}</span></div>`:''}
   ${g.valor?`<div class="meta-l"><span>Vendas</span><div class="inv-bar"><i style="width:${pv}%"></i></div><span>${pv}%</span></div>`:''}</button>`}
 function formMeta(){const k=mesKey(today()),g=metaDe(k)||{id:'meta-'+k,month:k,pecas:0,valor:0};
@@ -247,7 +251,7 @@ function itemProduto(p){const t=totalStock(p),baixo=SIZES.some(s=>(p.stock[s]||0
  return `<button class="item" data-edit-prod="${p.id}"><img src="${esc(p.image||LOGO)}" alt="" loading="lazy" onerror="this.src='${LOGO}'"><span class="grow"><b>${esc(p.name)}</b><small>${esc(p.sku||'')}${p.collection?' · '+esc(p.collection):''}</small><span class="sizes">${SIZES.map(s=>`<span class="${(p.stock[s]||0)===0?'z':''}">${s} ${p.stock[s]||0}</span>`).join('')}</span></span><span class="end"><b>${money(p.price)}</b><span class="tag ${t===0?'bad':baixo?'warn':'ok'}">${t} un.</span></span></button>`}
 function vEstoque(){const q=filtro.estoque.toLowerCase();const list=S.products.filter(p=>!q||(p.name+' '+p.sku+' '+(p.collection||'')).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
  const valor=S.products.reduce((a,p)=>a+totalStock(p)*p.price,0);
- return `<h1 class="page">Estoque</h1><p class="lead">Uma estampa por cartão, com as cores e a grade de tamanhos. Toque numa cor para ver a foto; em "editar" para mudar quantidades ou preço. ${S.products.reduce((a,p)=>a+totalStock(p),0)} peça(s) · ${money(valor)} em preço de venda.</p>
+ return `<h1 class="page">Estoque</h1><p class="lead">Uma estampa por cartão, com as cores e a grade de tamanhos. Toque numa cor para ver a foto; em "editar" para mudar quantidades ou preço. ${pl(S.products.reduce((a,p)=>a+totalStock(p),0),'peça','peças')} · ${money(valor)} em preço de venda.</p>
  <div class="row" style="margin-bottom:12px"><button class="btn main" data-act="novo-prod">${svg('plus',18)} Nova peça</button><button class="btn" data-act="entrada-estoque">Entrada de estoque</button></div>
  <input class="search" type="search" placeholder="Buscar peça…" value="${esc(filtro.estoque)}" data-filtro="estoque">
  ${(()=>{const ms=modelos().map(md=>({...md,itens:md.itens.filter(p=>list.includes(p))})).filter(md=>md.itens.length);return ms.length?`<div class="modelos">${ms.map(cardModelo).join('')}</div>`:'<div class="empty">Nenhuma peça encontrada.</div>'})()}`}
@@ -267,10 +271,10 @@ function formEntrada(){openDlg('Entrada de estoque',`<p class="note">Chegou merc
   async f=>{const p=prod(f.pid.value);if(!p)return 'Escolha a peça.';const add=Object.fromEntries(SIZES.map(s=>[s,Math.max(0,parseInt(f['q_'+s].value)||0)]));const tot=SIZES.reduce((a,s)=>a+add[s],0);if(!tot)return 'Informe pelo menos 1 peça.';
    upsert('products',{...p,stock:Object.fromEntries(SIZES.map(s=>[s,(p.stock[s]||0)+add[s]]))});
    const c=toCents(f.custo.value);if(c>0)upsert('entries',{id:uid(),date:f.date.value||today(),desc:'Compra de estoque: '+p.name+' ('+tot+' un.)',type:'Saída',category:'Estoque',value:c,paid:true});
-   toast('Estoque atualizado: +'+tot+' peça(s).')})}
+   toast('Estoque atualizado: +'+pl(tot,'peça','peças')+'.')})}
 
 /* ---------- Vendas ---------- */
-function itemVenda(s){const n=s.items.reduce((a,i)=>a+i.qty,0);return `<button class="item" data-edit-venda="${s.id}"><span class="grow"><b>${esc(s.client||'Cliente não informado')}</b><small>${dataBR(s.date)} · ${n} peça(s) · ${esc(s.channel)} · ${esc(s.payment)}</small><small>${esc(s.items.map(i=>(prod(i.productId)?.name||'Peça excluída').replace('Oversized ','')+' '+i.size+(i.qty>1?' ×'+i.qty:'')).join(', '))}</small></span><span class="end"><b>${money(saleTotal(s))}</b><span class="tag ${s.status==='Pago'?'ok':'warn'}">${s.status}</span></span></button>`}
+function itemVenda(s){const n=s.items.reduce((a,i)=>a+i.qty,0);return `<button class="item" data-edit-venda="${s.id}"><span class="grow"><b>${esc(s.client||'Cliente não informado')}</b><small>${dataBR(s.date)} · ${pl(n,'peça','peças')} · ${esc(s.channel)} · ${esc(s.payment)}</small><small>${esc(s.items.map(i=>(prod(i.productId)?.name||'Peça excluída').replace('Oversized ','')+' '+i.size+(i.qty>1?' ×'+i.qty:'')).join(', '))}</small></span><span class="end"><b>${money(saleTotal(s))}</b><span class="tag ${s.status==='Pago'?'ok':'warn'}">${s.status}</span></span></button>`}
 function vVendas(){const k=mesKey(today());const list=S.sales.filter(s=>filtro.vendas==='mes'?mesKey(s.date)===k:filtro.vendas==='pend'?s.status==='Pendente':true).sort((a,b)=>b.date.localeCompare(a.date)||(b.updatedAt-a.updatedAt));
  return `<h1 class="page">Vendas</h1><p class="lead">Cada venda dá baixa no estoque. Excluir uma venda devolve as peças ao estoque.</p>
  <div class="row" style="margin-bottom:12px"><button class="btn main" data-act="nova-venda">${svg('plus',18)} Nova venda</button></div>

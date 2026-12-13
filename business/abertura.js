@@ -8,7 +8,9 @@
  var LOGO='../img/logo-business-v3.png';
  function carregaLogo(cb){var im=new Image();im.onload=function(){cb(im)};im.onerror=function(){cb(null)};im.src=LOGO}
  // pontos da logo (amostra da imagem) dentro de uma caixa de largura W
- function pontos(im,larg,passo){var c=document.createElement('canvas');var h=Math.round(larg*im.height/im.width);c.width=larg;c.height=h;var x=c.getContext('2d');x.drawImage(im,0,0,larg,h);
+ function pontos(im,larg,passo){larg=Math.round(larg)||0;var h=larg>0&&im&&im.width?Math.round(larg*im.height/im.width):0;
+  // 12/12/2026: com a aba escondida a largura é 0 e o getImageData dava erro; agora volta vazio e tenta de novo quando aparecer
+  if(larg<1||h<1)return {pts:[],w:0,h:0};var c=document.createElement('canvas');c.width=larg;c.height=h;var x=c.getContext('2d');x.drawImage(im,0,0,larg,h);
   var d=x.getImageData(0,0,larg,h).data,out=[];for(var y=0;y<h;y+=passo)for(var i=0;i<larg;i+=passo){var k=(y*larg+i)*4;if(d[k+3]>120){var r=d[k],g=d[k+1],b=d[k+2];out.push({x:i,y:y,c:(r>200&&g>190&&b>170)?'#f3ead7':'#d4ac5e'})}}
   return {pts:out,w:larg,h:h}}
  function frase(){var h=new Date().getHours();return h>=5&&h<12?'Bom dia. Que Deus abençoe o seu trabalho.':h>=12&&h<18?'Boa tarde. Que Deus abençoe o seu trabalho.':'Boa noite. Que Deus abençoe o seu descanso.'}
@@ -75,9 +77,11 @@
    var io=new IntersectionObserver(function(es){vis=es[0].isIntersecting;if(vis&&!raf)raf=requestAnimationFrame(f)});io.observe(box);
    addEventListener('bb-replay',function(){montar();t0=performance.now()});
    function f(now){raf=0;if(!box.isConnected){ro.disconnect();io.disconnect();return}if(!vis)return;var t=now-t0;ctx.clearRect(0,0,W,H);
+    // 12/12/2026: no tema Linho (fundo creme) os pontos claros da logo ficam marrom-escuro para aparecer
+    var LINHO=document.documentElement.dataset.tema==='linho';
     for(var i=0;i<ps.length;i++){var p=ps[i];if(t<p.d)continue;var dx=p.tx-p.x,dy=p.ty-p.y;p.vx+=dx*.05;p.vy+=dy*.05;
      var ex=p.x-mx,ey=p.y-my,dd=ex*ex+ey*ey;if(dd<3600){var k=(3600-dd)/3600*2.6,di=Math.sqrt(dd)||1;p.vx+=ex/di*k;p.vy+=ey/di*k}
-     p.vx*=.8;p.vy*=.8;p.x+=p.vx;p.y+=p.vy;ctx.globalAlpha=.78+.22*Math.sin(now/380+p.tx*.2);ctx.fillStyle=p.c;ctx.fillRect(p.x-1,p.y-1,2,2)}
+     p.vx*=.8;p.vy*=.8;p.x+=p.vx;p.y+=p.vy;ctx.globalAlpha=.78+.22*Math.sin(now/380+p.tx*.2);ctx.fillStyle=(LINHO&&p.c==='#f3ead7')?'#2b2116':p.c;ctx.fillRect(p.x-1,p.y-1,2,2)}
     ctx.globalAlpha=1;raf=requestAnimationFrame(f)}
    raf=requestAnimationFrame(f)})};
  // texto que decodifica
