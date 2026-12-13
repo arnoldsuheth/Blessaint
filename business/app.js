@@ -45,14 +45,20 @@ async function putCofre(cofre,token){let sha;try{sha=(await gh(`/repos/${OWNER}/
  await gh(`/repos/${OWNER}/${REPO}/contents/${COFRE_PATH}`,{method:'PUT',body:JSON.stringify({message:'Cofre do BLESSAINT Business (criptografado)',content:b64(te.encode(JSON.stringify(cofre,null,1))),sha})},token);ls.set(LS.cofre,cofre)}
 
 /* ---------- dados ---------- */
-const KINDS=['products','sales','budgets','entries','goals'];
+// 12/12/2026: listas novas (módulos trazidos da versão antiga). Arquivo antigo sem elas abre normal: viram listas vazias.
+const KINDS=['products','sales','budgets','entries','goals','suppliers','quotes','purchases','reservations','dropPlan','settings','wealth','siteStats','tasks','project'];
 const SEED=[['Oversized Freedom Creme','freedom-creme'],['Oversized Freedom Lilás','freedom-lilas'],['Oversized Freedom Preta','freedom-preta'],['Oversized Multiplicação','multiplicacao-preta'],['Oversized Você Não É Todo Mundo','voce-nao-e-todo-mundo-creme'],['Oversized Another in the Fire','another-in-the-fire-preta'],['Oversized Nuvens Creme','nuvens-creme'],['Oversized Logo Lilás','boxlogo-lilas'],['Oversized Logo Branca','boxlogo-preta'],['Oversized Logo Branca Minimalista','logo-peito-preta']];
-function emptyState(){const now=Date.now();return {v:1,updatedAt:now,deleted:{},products:SEED.map(([n,img],i)=>({id:'p'+(i+1),name:n,collection:'DROP DIVINE',sku:'BLS-'+String(i+1).padStart(3,'0'),price:10990,cost:0,image:'../img/'+img+'-frente.jpg',stock:{P:0,M:0,G:0,GG:0},min:2,updatedAt:now})),sales:[],budgets:[],entries:[],goals:[]}}
+function emptyState(){const now=Date.now();return {v:1,updatedAt:now,deleted:{},products:SEED.map(([n,img],i)=>({id:'p'+(i+1),name:n,collection:'DROP DIVINE',sku:'BLS-'+String(i+1).padStart(3,'0'),price:10990,cost:0,image:'../img/'+img+'-frente.jpg',stock:{P:0,M:0,G:0,GG:0},min:2,updatedAt:now})),...Object.fromEntries(KINDS.slice(1).map(k=>[k,[]]))}}
 let S=null;
+// garante que toda lista exista (arquivo antigo não tem as listas novas)
+function normaliza(s){if(!s||typeof s!=='object')return s;const o={...s,deleted:{...(s.deleted||{})}};for(const k of KINDS)o[k]=Array.isArray(s[k])?s[k]:[];return o}
+const listaComId=v=>Array.isArray(v)&&v.every(x=>x&&typeof x==='object'&&'id' in x);
 function merge(a,b){ // junta dois estados: vence a versão mais nova de cada item; exclusões valem
- if(!a)return b;if(!b)return a;const deleted={...a.deleted,...b.deleted};for(const k in b.deleted)deleted[k]=Math.max(a.deleted?.[k]||0,b.deleted[k]);
- const out={v:1,updatedAt:Math.max(a.updatedAt||0,b.updatedAt||0),deleted};
- for(const kind of KINDS){const m=new Map();for(const x of [...(a[kind]||[]),...(b[kind]||[])]){const cur=m.get(x.id);if(!cur||(x.updatedAt||0)>(cur.updatedAt||0))m.set(x.id,x)}
+ if(!a)return normaliza(b);if(!b)return normaliza(a);const deleted={...a.deleted,...b.deleted};for(const k in b.deleted)deleted[k]=Math.max(a.deleted?.[k]||0,b.deleted[k]);
+ // 12/12/2026: começa com todas as chaves dos dois lados, para não apagar dados que esta versão ainda não conhece
+ const out={...a,...b,v:1,updatedAt:Math.max(a.updatedAt||0,b.updatedAt||0),deleted};
+ const kinds=new Set([...KINDS,...Object.keys(a),...Object.keys(b)].filter(k=>KINDS.includes(k)||(listaComId(a[k]||[])&&listaComId(b[k]||[])&&(Array.isArray(a[k])||Array.isArray(b[k])))));
+ for(const kind of kinds){const m=new Map();for(const x of [...(a[kind]||[]),...(b[kind]||[])]){const cur=m.get(x.id);if(!cur||(x.updatedAt||0)>(cur.updatedAt||0))m.set(x.id,x)}
   out[kind]=[...m.values()].filter(x=>!(deleted[x.id]&&deleted[x.id]>=(x.updatedAt||0)))}
  return out}
 async function cacheLocal(){if(KEY)ls.set(LS.cache,await enc(KEY,S))}
@@ -74,7 +80,9 @@ function remove(kind,id){S[kind]=S[kind].filter(x=>x.id!==id);S.deleted[id]=Date
 
 /* ---------- utilidades de tela ---------- */
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),3200)}
-const ico={seta:'<path d="M19 12H5m6-6-6 6 6 6"/>',home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',box:'<path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/>',cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.5L21 8H6"/>',doc:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',money:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>'};
+const ico={seta:'<path d="M19 12H5m6-6-6 6 6 6"/>',home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',box:'<path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/>',cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.5L21 8H6"/>',doc:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',money:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+ // 12/12/2026: ícones dos módulos novos (mesmo traço fino)
+ forn:'<path d="M3 21h18M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5M9 11h1m4 0h1"/>',sacola:'<path d="M5 8h14l-1 12H6Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',etiqueta:'<path d="M3 12V4h8l10 10-8 8Z"/><circle cx="7.5" cy="8.5" r="1.3"/>',agenda:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18M8 15h3m2 0h3"/>',colunas:'<path d="M3 21h18M6 17v-4M11 17V9M16 17v-6M20 17V5"/>',grafico:'<path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 6-7"/>',calc:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h.01M12 18.5h.01M16 18.5h.01"/>',feito:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',prancheta:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M9 10h6M9 14h6M9 18h3"/>',busca:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/>',grade:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',subir:'<path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',ok:'<path d="m5 12 5 5 9-10"/>',apagar:'<path d="M21 5H9l-6 7 6 7h12Z"/><path d="m12 9 6 6m0-6-6 6"/>',link:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'};
 const svg=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[n]}</svg>`;
 const LOGO='../img/logo-business-v3.png';
 function bindPw(root){root.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>{const i=root.querySelector('#'+b.dataset.pw);i.type=i.type==='password'?'text':'password'})}
@@ -127,23 +135,31 @@ async function entrar(fazerPull=true){
  if(fazerPull){setSync('busy');try{const r=await pull();S=merge(S,r.state||emptyState());setSync('ok')}catch(e){setSync('off');if(e.status===401||e.status===403)toast('A chave do GitHub venceu. Vá em Ajustes → Trocar chave.')}}
  if(!S){app.innerHTML='<div class="lock"><div class="lock-box"><h2>Sem conexão</h2><p class="sub">Não consegui carregar os dados e não há cópia neste aparelho. Conecte à internet e tente de novo.</p><button class="btn main full" onclick="location.reload()">Tentar de novo</button></div></div>';return}
  await cacheLocal();shell();render()}
-addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.some(x=>x[0]===t)&&t!==tab){tab=t;render();scrollTo(0,0)}});
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(rotaOk(t)&&t!==tab){tab=t;render();scrollTo(0,0)}});
 function sair(){ls.del(LS.sess);ls.del(LS.cache);location.reload()}
 
 /* ---------- casca e abas ---------- */
 const TABS=[['inicio','Início','home'],['estoque','Estoque','box'],['vendas','Vendas','cart'],['orcamentos','Orçamentos','doc'],['financas','Finanças','money'],['ajustes','Ajustes','gear']];
-let tab=(location.hash.slice(1)||'inicio');if(!TABS.some(t=>t[0]===tab))tab='inicio';
-let filtro={estoque:'',vendas:'mes',orc:'Aberto',fin:''};
-function shell(){app.innerHTML=`<header class="top"><span class="bb-topo-logo"><img src="${LOGO}" alt="BLESSAINT Business"></span><span class="sync" id="sync"></span><button type="button" class="tema-btn" id="temaBtn" aria-label="Mudar tema">${temaNome()}</button></header><img class="coracao-fundo" src="../img/enfeites/coracao.png" alt="" aria-hidden="true"><main id="main"></main><nav class="tabs" aria-label="Seções">${TABS.map(([id,l,i])=>`<button data-tab="${id}">${svg(i)}<span>${l}</span></button>`).join('')}</nav>`;
+// 12/12/2026: módulos trazidos da versão antiga. Ficam na tela "Mais" (no PC também na barra lateral).
+// [id, nome, ícone, frase curta]
+const MODS=[['fornecedores','Fornecedores','forn','Cadastro e comparação de preços'],['compras','Compras','sacola','Pedidos e custos reais'],['precos','Preços e margem','etiqueta','Simulador de preço e lucro'],['drop','Drop e pré-vendas','agenda','Grade de tamanhos e caixa'],['patrimonio','Patrimônio','colunas','O que a marca tem e o que deve'],['relatorios','Relatórios','grafico','Vendas por modelo, tamanho e canal'],['calculadora','Calculadora','calc','Contas rápidas'],['tarefas','Minhas tarefas','feito','Lista do que precisa ser feito'],['central','Central do projeto','prancheta','Decisões e pendências'],['busca','Busca geral','busca','Ache qualquer coisa no app']];
+const ehMod=t=>MODS.some(m=>m[0]===t);
+const rotaOk=t=>TABS.some(x=>x[0]===t)||ehMod(t)||t==='mais';
+let tab=(location.hash.slice(1)||'inicio');if(!rotaOk(tab))tab='inicio';
+let filtro={estoque:'',vendas:'mes',orc:'Aberto',fin:'',compras:'aberto',reservas:'abertas',rel:'',tar:'pend',busca:''};
+function irPara(t){tab=t;history.replaceState(null,'','#'+tab);render();scrollTo(0,0);if(t==='busca')setTimeout(()=>$('#buscaIn')?.focus(),0)}
+function shell(){app.innerHTML=`<header class="top"><span class="bb-topo-logo"><img src="${LOGO}" alt="BLESSAINT Business"></span><span class="sync" id="sync"></span><button type="button" class="top-busca" id="topBusca" aria-label="Busca geral">${svg('busca',20)}</button><button type="button" class="tema-btn" id="temaBtn" aria-label="Mudar tema">${temaNome()}</button></header><img class="coracao-fundo" src="../img/enfeites/coracao.png" alt="" aria-hidden="true"><main id="main"></main><nav class="tabs" aria-label="Seções">${[...TABS,['mais','Mais','grade']].map(([id,l,i])=>`<button data-tab="${id}">${svg(i)}<span>${l}</span></button>`).join('')}</nav>`;
+ $('#topBusca').onclick=()=>irPara('busca');
  $('#temaBtn').onclick=()=>{const l=document.documentElement.dataset.tema!=='linho';if(l)document.documentElement.dataset.tema='linho';else delete document.documentElement.dataset.tema;try{localStorage.setItem('bb_tema',l?'linho':'noite')}catch(e){}$('#temaBtn').innerHTML=temaNome()};
  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;history.replaceState(null,'','#'+tab);render();scrollTo(0,0)});setSync(syncState)}
 
 function navIr(t){navPorHist=true;tab=t;history.replaceState(null,'','#'+tab);render();scrollTo(0,0)}
 function pintarNav(){let n=document.getElementById('gnav');if(!n){n=document.createElement('nav');n.id='gnav';n.className='gnav';n.setAttribute('aria-label','Navegação rápida');
- n.innerHTML=`<button type="button" data-n="voltar" aria-label="Voltar">${svg('seta',20)}</button><button type="button" data-n="inicio" aria-label="Início">${svg('home',20)}</button><button type="button" data-n="avancar" aria-label="Avançar" class="fw">${svg('seta',20)}</button>`;document.body.append(n);
+ n.innerHTML=`<button type="button" data-n="busca" class="gx" aria-label="Busca geral">${svg('busca',18)}<span>Buscar</span></button><button type="button" data-n="mais" class="gx" aria-label="Mais ferramentas">${svg('grade',18)}<span>Mais</span></button><button type="button" data-n="voltar" class="gsep" aria-label="Voltar">${svg('seta',20)}</button><button type="button" data-n="inicio" aria-label="Início">${svg('home',20)}</button><button type="button" data-n="avancar" aria-label="Avançar" class="fw">${svg('seta',20)}</button>`;document.body.append(n);
  n.onclick=e=>{const b=e.target.closest('[data-n]');if(!b||b.disabled)return;const a=b.dataset.n;
+  if(a==='busca'||a==='mais'){if(tab!==a)irPara(a);return}
   if(a==='voltar'&&navBack.length){navFwd.push(tab);navIr(navBack.pop())}else if(a==='avancar'&&navFwd.length){navBack.push(tab);navIr(navFwd.pop())}else if(a==='inicio'&&tab!=='inicio'){tab='inicio';history.replaceState(null,'','#inicio');render();scrollTo(0,0)}else if(a==='inicio')scrollTo({top:0,behavior:'smooth'})}}
- n.querySelector('[data-n=voltar]').disabled=!navBack.length;n.querySelector('[data-n=avancar]').disabled=!navFwd.length;n.querySelector('[data-n=inicio]').classList.toggle('on',tab==='inicio')}
+ n.querySelector('[data-n=voltar]').disabled=!navBack.length;n.querySelector('[data-n=avancar]').disabled=!navFwd.length;n.querySelector('[data-n=inicio]').classList.toggle('on',tab==='inicio');n.querySelector('[data-n=busca]').classList.toggle('on',tab==='busca');n.querySelector('[data-n=mais]').classList.toggle('on',tab==='mais'||(ehMod(tab)&&tab!=='busca'))}
 // 12/12/2026: sol e lua em SVG (sem emoji), na cor do texto do botão
 const ICO_SOL='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 const ICO_LUA='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
@@ -151,8 +167,8 @@ function temaNome(){return document.documentElement.dataset.tema==='linho'?ICO_L
 const ANJOS={inicio:['1','top:70px;right:-70px',1],estoque:['2','top:140px;left:-60px',1],vendas:['3','bottom:110px;right:-90px',1],orcamentos:['4','top:90px;left:-50px',-1],financas:['1','bottom:120px;left:-80px',-1],ajustes:['2','top:120px;right:-50px',-1]};
 function pintarAnjo(){return;const el=document.getElementById('anjo');if(!el)return;const [n,pos,fx]=ANJOS[tab]||ANJOS.inicio;const src='../img/anjos/anjo-'+n+'.webp';el.style.cssText=pos+';--fx:'+fx;if(!el.src.endsWith(src))el.src=src}
 let navAtual=null,navBack=[],navFwd=[],navPorHist=false;
-function render(){const m=$('#main');if(!m||!S)return;if(navAtual!==null&&navAtual!==tab&&!navPorHist){navBack.push(navAtual);navFwd=[]}navPorHist=false;navAtual=tab;pintarNav();pintarAnjo();app.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
- m.innerHTML=({inicio:vInicio,estoque:vEstoque,vendas:vVendas,orcamentos:vOrc,financas:vFin,ajustes:vAjustes}[tab])();bindMain(m);try{if(tab==='inicio'){window.bbLogoParticulas&&bbLogoParticulas(m.querySelector('.bb-hero-logo'));if(!window._bbOla&&window.bbScramble){window._bbOla=1;bbScramble(m.querySelector('.bb-ola'))}}window.bbContar&&bbContar(m)}catch(e){}}
+function render(){const m=$('#main');if(!m||!S)return;if(navAtual!==null&&navAtual!==tab&&!navPorHist){navBack.push(navAtual);navFwd=[]}navPorHist=false;navAtual=tab;pintarNav();pintarAnjo();app.querySelectorAll('.tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab||(b.dataset.tab==='mais'&&ehMod(tab))));
+ m.innerHTML=({inicio:vInicio,estoque:vEstoque,vendas:vVendas,orcamentos:vOrc,financas:vFin,ajustes:vAjustes,mais:vMais,fornecedores:vForn,compras:vCompras,precos:vPrecos,drop:vDrop,patrimonio:vPatr,relatorios:vRel,calculadora:vCalc,tarefas:vTarefas,central:vCentral,busca:vBusca}[tab]||vInicio)();bindMain(m);try{if(tab==='inicio'){window.bbLogoParticulas&&bbLogoParticulas(m.querySelector('.bb-hero-logo'));if(!window._bbOla&&window.bbScramble){window._bbOla=1;bbScramble(m.querySelector('.bb-ola'))}}window.bbContar&&bbContar(m)}catch(e){}}
 const totalStock=p=>SIZES.reduce((a,s)=>a+(p.stock?.[s]||0),0);
 const prod=id=>S.products.find(p=>p.id===id);
 const saleTotal=s=>s.items.reduce((a,i)=>a+i.qty*i.price,0)-(s.discount||0);
@@ -221,7 +237,8 @@ function vInicio(){const k=mesKey(today()),r=mesResumo(k);
  <div class="sec"><h3>Vendas pagas · últimos 6 meses</h3><div class="card"><div class="chart">${meses.map((m,i)=>`<div class="${i===5?'cur':''} go" data-go="financas@${m}" role="button" title="Ver ${mesNome(m)}"><small>${vals[i]?money(vals[i]).replace(',00',''):''}</small><i style="height:${Math.max(2,vals[i]/max*90)}%"></i><small>${mesNome(m)}</small></div>`).join('')}</div></div></div>
  <div class="sec"><h3>Estoque baixo <button class="ver" data-go="estoque">ver estoque ›</button></h3>${baixos.length?`<div class="list">${baixos.slice(0,6).map(itemProduto).join('')}</div>`:'<div class="empty">Nenhuma peça abaixo do mínimo.</div>'}</div>
  <div class="sec"><h3>Contas a pagar <button class="ver" data-go="financas">ver finanças ›</button></h3>${contas.length?`<div class="list">${contas.slice(0,5).map(itemEntrada).join('')}</div>`:'<div class="empty">Nenhuma conta pendente.</div>'}</div>
- <div class="sec"><h3>Orçamentos em aberto <button class="ver" data-go="orcamentos">ver todos ›</button></h3>${abertos.length?`<div class="list">${abertos.slice(0,5).map(itemOrc).join('')}</div>`:'<div class="empty">Nenhum orçamento em aberto.</div>'}</div>`}
+ <div class="sec"><h3>Orçamentos em aberto <button class="ver" data-go="orcamentos">ver todos ›</button></h3>${abertos.length?`<div class="list">${abertos.slice(0,5).map(itemOrc).join('')}</div>`:'<div class="empty">Nenhum orçamento em aberto.</div>'}</div>
+ <div class="sec"><h3>Mais ferramentas</h3>${tilesMods()}</div>`}
 
 
 /* ---------- meta do mês ---------- */
@@ -288,7 +305,7 @@ function formVenda(s){const n=!s;s=s?JSON.parse(JSON.stringify(s)):{id:uid(),dat
  openDlg(n?'Nova venda':'Editar venda',`<div class="grid2"><label class="field">Data<input name="date" type="date" value="${s.date}" required></label><label class="field">Cliente<input name="client" value="${esc(s.client)}" maxlength="80" placeholder="Nome ou @"></label></div>
   <div class="field">Toque na camisa e no tamanho<div class="picker" id="picker">${S.products.slice().sort((a,b)=>modeloDe(a).localeCompare(modeloDe(b),'pt-BR')||corDe(a).localeCompare(corDe(b))).map(p=>`<button type="button" class="pk" data-pk="${p.id}" title="${esc(p.name)}"><img src="${esc(p.image||LOGO)}" alt="" loading="lazy" onerror="this.src='${LOGO}'"><span>${esc(modeloDe(p))}</span><small><i class="dot" style="background:${CORES[corDe(p)]||'#888'}"></i>${esc(corDe(p))}</small></button>`).join('')}</div><div class="pk-sizes" id="pksizes"><span class="note">Escolha a camisa acima.</span></div></div>
   <div class="field">Na venda (dá para trocar tamanho e quantidade)<div class="lines" id="lines">${s.items.map(lineHTML).join('')}</div><button type="button" class="btn small" id="addline" style="justify-self:start;margin-top:6px">${svg('plus',16)} Adicionar peça</button></div>
-  <div class="grid2"><label class="field">Canal<select name="channel">${['Instagram','WhatsApp','Site','Loja / evento','Outro'].map(c=>`<option ${c===s.channel?'selected':''}>${c}</option>`).join('')}</select></label><label class="field">Pagamento<select name="payment">${['Pix','Cartão','Dinheiro','Link de pagamento','Outro'].map(c=>`<option ${c===s.payment?'selected':''}>${c}</option>`).join('')}</select></label></div>
+  <div class="grid2"><label class="field">Canal<select name="channel">${['Instagram','WhatsApp','Site','Loja / evento','Pré-venda','Outro'].map(c=>`<option ${c===s.channel?'selected':''}>${c}</option>`).join('')}</select></label><label class="field">Pagamento<select name="payment">${['Pix','Cartão','Dinheiro','Link de pagamento','Outro'].map(c=>`<option ${c===s.payment?'selected':''}>${c}</option>`).join('')}</select></label></div>
   <div class="grid2"><label class="field">Situação<select name="status">${['Pago','Pendente'].map(c=>`<option ${c===s.status?'selected':''}>${c}</option>`).join('')}</select></label><label class="field">Desconto (R$)<input name="discount" inputmode="decimal" value="${fromCents(s.discount)}"></label></div>
   <label class="field">Observação<input name="notes" value="${esc(s.notes||'')}" maxlength="200"></label>
   <div class="total"><span>Total</span><span id="tot"></span></div>`,
@@ -297,7 +314,8 @@ function formVenda(s){const n=!s;s=s?JSON.parse(JSON.stringify(s)):{id:uid(),dat
    // estoque: devolve o que a venda antiga tirou e tira o da nova
    const stock=Object.fromEntries(S.products.map(p=>[p.id,{...p.stock}]));
    original?.items.forEach(i=>{if(stock[i.productId])stock[i.productId][i.size]+=i.qty});
-   for(const i of items){const st=stock[i.productId];st[i.size]=(st[i.size]||0)-i.qty;if(st[i.size]<0){const p=prod(i.productId);if(!confirm(p.name+' tamanho '+i.size+' vai ficar negativo no estoque. Salvar mesmo assim?'))return 'Ajuste as quantidades.';st[i.size]=0}}
+   // 12/12/2026: não deixa vender sem estoque (antes perguntava e zerava)
+   for(const i of items){const st=stock[i.productId];st[i.size]=(st[i.size]||0)-i.qty;if(st[i.size]<0){const p=prod(i.productId),tem=st[i.size]+i.qty;return 'Sem estoque: '+p.name.replace('Oversized ','')+' tamanho '+i.size+(tem>0?' (só tem '+pl(tem,'peça','peças')+').':' (acabou).')+' Dê entrada no estoque antes de vender.'}}
    S.products.forEach(p=>{if(JSON.stringify(p.stock)!==JSON.stringify(stock[p.id]))upsert('products',{...p,stock:stock[p.id]})});
    upsert('sales',{...s,date:f.date.value||today(),client:f.client.value.trim(),channel:f.channel.value,payment:f.payment.value,status:f.status.value,discount:toCents(f.discount.value),notes:f.notes.value.trim(),items});toast(n?'Venda registrada e estoque atualizado.':'Venda atualizada.')},
   n?null:()=>{if(!confirm('Excluir esta venda? As peças voltam para o estoque.'))return false;original.items.forEach(i=>{const p=prod(i.productId);if(p)upsert('products',{...p,stock:{...p.stock,[i.size]:(p.stock[i.size]||0)+i.qty}})});remove('sales',s.id);toast('Venda excluída e peças devolvidas.');return true},
@@ -307,7 +325,7 @@ function formVenda(s){const n=!s;s=s?JSON.parse(JSON.stringify(s)):{id:uid(),dat
    let pkSel=null;const pkSizes=form.querySelector('#pksizes');
    form.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{pkSel=prod(b.dataset.pk);form.querySelectorAll('[data-pk]').forEach(x=>x.classList.toggle('on',x===b));
     pkSizes.innerHTML='<b>'+esc(pkSel.name.replace('Oversized ',''))+'</b>'+SIZES.map(z=>{const q=pkSel.stock[z]||0;return `<button type="button" class="pz ${q?'':'z'}" data-pz="${z}">${z}<small>${q} em estoque</small></button>`}).join('');
-    pkSizes.querySelectorAll('[data-pz]').forEach(zb=>zb.onclick=()=>{const z=zb.dataset.pz;const ex=[...form.querySelectorAll('[data-line]')].find(l=>l.querySelector('[name=l_p]').value===pkSel.id&&l.querySelector('[name=l_s]').value===z);
+    pkSizes.querySelectorAll('[data-pz]').forEach(zb=>zb.onclick=()=>{const z=zb.dataset.pz;if(!(pkSel.stock[z]>0)&&!original?.items.some(o=>o.productId===pkSel.id&&o.size===z)){toast('Sem estoque no tamanho '+z+'.');return}const ex=[...form.querySelectorAll('[data-line]')].find(l=>l.querySelector('[name=l_p]').value===pkSel.id&&l.querySelector('[name=l_s]').value===z);
      if(ex){const q=ex.querySelector('[name=l_q]');q.value=(parseInt(q.value)||0)+1}else{form.querySelector('#lines').insertAdjacentHTML('beforeend',lineHTML({productId:pkSel.id,size:z,qty:1},Date.now()));wire()}
      zb.classList.add('ok');setTimeout(()=>zb.classList.remove('ok'),500);tot()})});
    form.addEventListener('input',tot);form.addEventListener('change',tot);wire();tot()})}
@@ -353,11 +371,335 @@ function vAjustes(){return `<h1 class="page">Ajustes</h1><p class="lead">Conta c
  <div class="list">
  <div class="card" style="display:grid;gap:10px"><b>Instalar no iPhone</b><p class="note">No Safari, toque em Compartilhar → "Adicionar à Tela de Início". Vira um ícone de app.</p></div>
  <div class="card" style="display:grid;gap:10px"><b>Cópia dos dados</b><p class="note">Baixe uma cópia (arquivo .json) uma vez por mês para guardar no Drive.</p><button class="btn" data-act="export">Baixar cópia</button></div>
+ <div class="card" style="display:grid;gap:10px"><b>Trazer um backup</b><p class="note">Escolha um arquivo .json baixado em "Baixar cópia" ou exportado da versão antiga. Nada é apagado: o que já existe continua e o que é novo entra.</p><label class="btn" for="impArq">${svg('subir',18)} Escolher arquivo</label><input id="impArq" class="sr" type="file" accept=".json,application/json"></div>
  <form class="card" id="fsenha" style="display:grid;gap:10px"><b>Trocar senha</b>${pwField('ns1','Nova senha','new-password')}${pwField('ns2','Repita a nova senha','new-password')}<button class="btn">Trocar senha</button></form>
  <form class="card" id="ftok" style="display:grid;gap:10px"><b>Trocar chave do GitHub</b><p class="note">Use quando a chave vencer (validade de 1 ano). Mesmas permissões do primeiro acesso: repositórios Blessaint e studio-evolution-gestao-dados, Contents em leitura e escrita.</p><input id="ntok" type="password" placeholder="github_pat_…" autocomplete="off"><button class="btn">Salvar nova chave</button></form>
  <button class="btn danger" data-act="sair">Sair deste aparelho</button>
  <p class="note">Esqueceu a senha? Os dados não se perdem: ficam no GitHub. É só criar um cadeado novo com o Studio.</p>
  <p class="note">Feito pelo Studio Evolution Tech.</p></div>`}
+
+/* ===================== Módulos trazidos da versão antiga (12/12/2026) =====================
+   Fornecedores, Compras, Preços e margem, Drop e pré-vendas, Patrimônio, Relatórios,
+   Calculadora, Minhas tarefas, Central do projeto, Busca geral e Importar backup.
+   Tudo fica no mesmo blessaint-business.json, nas listas novas de KINDS. Valores em centavos, como o resto do app. */
+const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const pctTxt=n=>(Math.round(n*10)/10).toLocaleString('pt-BR')+'%';
+const numBR=v=>{const t=String(v??'').trim();if(/^\d+\.\d{1,2}$/.test(t))return Number(t)||0;return Number(t.replace(/\./g,'').replace(',','.'))||0};
+const DROP_PADRAO={id:'drop',nome:'DROP DIVINE',presale:10990,normal:12990,meta:0,metaNome:'Entrada do fornecedor'};
+const cfgDrop=()=>({...DROP_PADRAO,...(S.settings.find(x=>x.id==='drop')||{})});
+const forn=id=>S.suppliers.find(x=>x.id===id);
+const fornNome=id=>forn(id)?.name||'Sem fornecedor';
+const nomeCurto=p=>p?p.name.replace('Oversized ',''):'';
+const ordemPecas=()=>S.products.slice().sort((a,b)=>modeloDe(a).localeCompare(modeloDe(b),'pt-BR')||corDe(a).localeCompare(corDe(b),'pt-BR'));
+const optsPecas=(sel,vazio)=>(vazio?`<option value="">${esc(vazio)}</option>`:'')+ordemPecas().map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(nomeCurto(p))}</option>`).join('');
+const PAGTOS=['Pix','Cartão','Dinheiro','Link de pagamento','Outro'];
+const vazio=t=>`<div class="empty">${t}</div>`;
+const lista=(arr,fn,txt)=>arr.length?`<div class="list">${arr.map(fn).join('')}</div>`:vazio(txt);
+function tilesMods(){return `<div class="mods">${MODS.map(([id,l,i])=>`<button class="card go mod-tile" data-go="${id}"><span class="mod-ic">${svg(i,22)}</span><b>${l}</b></button>`).join('')}</div>`}
+function vMais(){return `<h1 class="page">Mais</h1><p class="lead">Todas as ferramentas do BLESSAINT Business num lugar só.</p>${tilesMods()}`}
+
+/* ---------- Fornecedores ---------- */
+function comparacoes(){const g=new Map();S.quotes.forEach(q=>{const k=norm(q.product).trim();if(!k)return;if(!g.has(k))g.set(k,{nome:q.product,por:new Map()});const e=g.get(k),cur=e.por.get(q.supplierId);if(!cur||(q.date||'')>(cur.date||'')||((q.date||'')===(cur.date||'')&&(q.updatedAt||0)>(cur.updatedAt||0)))e.por.set(q.supplierId,q)});
+ return [...g.values()].map(e=>{const l=[...e.por.values()].sort((a,b)=>a.unitPrice-b.unitPrice);return {nome:e.nome,melhor:l[0],pior:l[l.length-1],n:l.length,dif:l.length>1?l[l.length-1].unitPrice-l[0].unitPrice:0}}).sort((a,b)=>b.dif-a.dif||a.nome.localeCompare(b.nome,'pt-BR'))}
+const itemCot=q=>`<button class="item" data-ed="quotes:${q.id}"><span class="grow"><b>${esc(q.product)}</b><small>${esc(fornNome(q.supplierId))}${q.date?' · '+dataBR(q.date):''}${q.notes?' · '+esc(q.notes):''}</small></span><span class="end"><b>${money(q.unitPrice)}</b><span class="tag">por unidade</span></span></button>`;
+function vForn(){const cs=comparacoes(),eco=cs.reduce((a,c)=>a+c.dif,0);
+ return `<h1 class="page">Fornecedores</h1><p class="lead">Quem fabrica, estampa e entrega. Lance o preço que cada um passou e veja quem é mais barato para o mesmo item.</p>
+ <div class="row" style="margin-bottom:12px"><button class="btn main" data-mod="forn-novo">${svg('plus',18)} Fornecedor</button><button class="btn" data-mod="cot-nova">${svg('plus',18)} Preço</button></div>
+ <div class="grid4"><div class="kpi"><small>Fornecedores</small><strong>${S.suppliers.length}</strong><span>cadastrados</span></div><div class="kpi"><small>Preços lançados</small><strong>${S.quotes.length}</strong><span>cotações</span></div><div class="kpi"><small>Itens comparados</small><strong>${cs.filter(c=>c.n>1).length}</strong><span>com 2 ou mais</span></div><div class="kpi"><small>Economia</small><strong>${money(eco)}</strong><span>por unidade</span></div></div>
+ <div class="sec"><h3>Melhor preço por item</h3>${lista(cs,c=>`<button class="item" data-ed="quotes:${c.melhor.id}"><span class="grow"><b>${esc(c.nome)}</b><small>Mais barato: ${esc(fornNome(c.melhor.supplierId))}${c.n>1?' · mais caro: '+esc(fornNome(c.pior.supplierId))+' '+money(c.pior.unitPrice):''}</small></span><span class="end"><b>${money(c.melhor.unitPrice)}</b><span class="tag ${c.dif?'ok':''}">${c.n>1?'economiza '+money(c.dif):'1 fornecedor'}</span></span></button>`,'Lance o preço que cada fornecedor passou. Com 2 ou mais para o mesmo item, a comparação aparece aqui.')}</div>
+ <div class="sec"><h3>Cadastro</h3>${lista(S.suppliers.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')),s=>`<button class="item" data-ed="suppliers:${s.id}"><span class="prox-ic">${svg('forn',18)}</span><span class="grow"><b>${esc(s.name)}</b><small>${esc([s.contact,s.phone].filter(Boolean).join(' · ')||'Sem contato')}</small></span><span class="end"><span class="tag">${pl(S.quotes.filter(q=>q.supplierId===s.id).length,'preço','preços')}</span></span></button>`,'Nenhum fornecedor cadastrado.')}</div>
+ <div class="sec"><h3>Histórico de preços</h3>${lista(S.quotes.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.updatedAt||0)-(a.updatedAt||0)),itemCot,'Nenhum preço lançado.')}</div>`}
+function formForn(s){const n=!s;s=s||{id:uid(),name:'',contact:'',phone:'',notes:''};
+ openDlg(n?'Novo fornecedor':'Editar fornecedor',`<label class="field">Nome da empresa<input name="name" value="${esc(s.name)}" required maxlength="120"></label>
+  <div class="grid2"><label class="field">Vendedor / contato<input name="contact" value="${esc(s.contact||'')}" maxlength="120"></label><label class="field">Telefone<input name="phone" value="${esc(s.phone||'')}" maxlength="60" inputmode="tel"></label></div>
+  <label class="field">Observações (prazo, pagamento, qualidade)<textarea name="notes" maxlength="1000">${esc(s.notes||'')}</textarea></label>`,
+  async f=>{const name=f.name.value.trim();if(!name)return 'Informe o nome.';if(S.suppliers.some(x=>x.id!==s.id&&norm(x.name)===norm(name)))return 'Este fornecedor já está cadastrado.';upsert('suppliers',{...s,name,contact:f.contact.value.trim(),phone:f.phone.value.trim(),notes:f.notes.value.trim()});toast(n?'Fornecedor cadastrado.':'Fornecedor atualizado.')},
+  n?null:()=>{const usado=S.quotes.some(q=>q.supplierId===s.id)||S.purchases.some(p=>p.supplierId===s.id);if(!confirm(usado?'Este fornecedor tem preços ou compras lançados. Eles continuam, mas sem o nome do fornecedor. Excluir?':'Excluir "'+s.name+'"?'))return false;remove('suppliers',s.id);toast('Fornecedor excluído.');return true})}
+function formCot(q){if(!S.suppliers.length)return toast('Cadastre um fornecedor primeiro.');const n=!q;q=q||{id:uid(),product:'',supplierId:S.suppliers[0].id,unitPrice:0,date:today(),notes:''};
+ const nomes=[...new Set([...S.products.map(nomeCurto),...S.quotes.map(x=>x.product)])].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ openDlg(n?'Novo preço':'Editar preço',`<label class="field">Item (o mesmo nome compara os fornecedores)<input name="product" value="${esc(q.product)}" required maxlength="120" list="cotItens" placeholder="Ex.: Camiseta oversized preta"><datalist id="cotItens">${nomes.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label>
+  <div class="grid2"><label class="field">Fornecedor<select name="supplierId">${S.suppliers.map(s=>`<option value="${s.id}" ${s.id===q.supplierId?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label><label class="field">Preço un. (R$)<input name="unitPrice" inputmode="decimal" value="${fromCents(q.unitPrice)}" required></label></div>
+  <div class="grid2"><label class="field">Data<input name="date" type="date" value="${q.date||''}"></label><label class="field">Condições<input name="notes" value="${esc(q.notes||'')}" maxlength="200" placeholder="Prazo, frete, mínimo"></label></div>`,
+  async f=>{const product=f.product.value.trim();if(!product)return 'Informe o item.';const unitPrice=toCents(f.unitPrice.value);if(unitPrice<=0)return 'Informe o preço.';upsert('quotes',{...q,product,supplierId:f.supplierId.value,unitPrice,date:f.date.value,notes:f.notes.value.trim()});toast('Preço salvo.')},
+  n?null:()=>{if(!confirm('Excluir este preço?'))return false;remove('quotes',q.id);toast('Preço excluído.');return true})}
+
+/* ---------- Compras ---------- */
+const compraPecas=p=>(p.items||[]).reduce((a,i)=>a+(+i.qty||0),0);
+const compraTotal=p=>p.reportedTotal!=null?p.reportedTotal:(p.items||[]).reduce((a,i)=>a+(+i.qty||0)*(i.unitCost||0),0)+(p.freight||0);
+const compraFalta=p=>Math.max(0,compraTotal(p)-(p.paid||0));
+const custoReal=p=>{const n=compraPecas(p);return n?Math.round(compraTotal(p)/n):0};
+function itemCompra(p){const f=compraFalta(p),rec=p.status==='Recebido';return `<button class="item" data-ed="purchases:${p.id}"><span class="prox-ic">${svg('sacola',18)}</span><span class="grow"><b>${esc(fornNome(p.supplierId))}</b><small>${p.date?dataBR(p.date):'Sem data'} · ${pl(compraPecas(p),'item','itens')} · custo real ${money(custoReal(p))} por item</small><small>${esc((p.items||[]).map(i=>(prod(i.productId)?nomeCurto(prod(i.productId)):i.name)+(i.size?' '+i.size:'')+' ×'+i.qty).join(', '))}</small></span><span class="end"><b>${money(compraTotal(p))}</b><span class="tag ${f?'warn':rec?'ok':''}">${f?'falta '+money(f):rec?'Recebida':'A chegar'}</span></span></button>`}
+function vCompras(){const ps=S.purchases,fl=filtro.compras;const list=ps.filter(p=>fl==='todas'||(fl==='rec'?p.status==='Recebido':(p.status!=='Recebido'||compraFalta(p)>0))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ const tot=ps.reduce((a,p)=>a+compraTotal(p),0),pago=ps.reduce((a,p)=>a+Math.min(p.paid||0,compraTotal(p)),0),aReceber=ps.filter(p=>p.status!=='Recebido').reduce((a,p)=>a+compraPecas(p),0);
+ return `<h1 class="page">Compras</h1><p class="lead">Pedidos feitos aos fornecedores. O custo real soma as peças e o frete. Quando marcar como recebida, as camisas entram sozinhas no estoque.</p>
+ <div class="row" style="margin-bottom:12px"><button class="btn main" data-mod="compra-nova">${svg('plus',18)} Nova compra</button></div>
+ <div class="grid4"><div class="kpi"><small>Comprado</small><strong>${money(tot)}</strong><span>${pl(ps.length,'pedido','pedidos')}</span></div><div class="kpi"><small>Pago</small><strong>${money(pago)}</strong><span>aos fornecedores</span></div><div class="kpi"><small>A pagar</small><strong class="${tot-pago>0?'badc':''}">${money(tot-pago)}</strong><span>saldo das compras</span></div><div class="kpi"><small>A receber</small><strong>${aReceber}</strong><span>itens ainda não chegaram</span></div></div>
+ <div class="seg" style="margin-top:14px">${[['aberto','Em aberto'],['rec','Recebidas'],['todas','Todas']].map(([v,l])=>`<button data-seg="compras:${v}" class="${fl===v?'on':''}">${l}</button>`).join('')}</div>
+ ${lista(list,itemCompra,'Nenhuma compra aqui.')}`}
+function syncCompraFin(p){const tot=compraTotal(p),desc='Compra: '+fornNome(p.supplierId)+' ('+pl(compraPecas(p),'item','itens')+')';
+ [[p.entIds[0],p.lancar?Math.min(p.paid||0,tot):0,true,p.date||today()],[p.entIds[1],p.lancar?compraFalta(p):0,false,'']].forEach(([id,v,paid,date])=>{const ex=S.entries.find(e=>e.id===id);
+  if(v>0)upsert('entries',{...(ex||{}),id,date:ex?.paid&&!paid?ex.date:date,desc,type:'Saída',category:'Estoque',value:v,paid:paid||!!ex?.paid,purchaseId:p.id});else if(ex)remove('entries',id)})}
+function formCompra(p){const n=!p;p=p?JSON.parse(JSON.stringify(p)):{id:uid(),supplierId:S.suppliers[0]?.id||'',date:today(),status:'Pedido',paid:0,freight:0,items:[],notes:'',lancar:true};
+ const linha=(it)=>`<div class="pline" data-pl><select name="c_p" class="full" aria-label="Item">${optsPecas(it.productId,'Insumo / outro item')}</select><input name="c_n" class="full" placeholder="Nome do item (ex.: etiquetas)" maxlength="80" value="${esc(it.productId?'':it.name||'')}" ${it.productId?'hidden':''} aria-label="Nome do item"><label class="pcap">Tamanho<select name="c_s">${['',...SIZES].map(z=>`<option value="${z}" ${z===(it.size||'')?'selected':''}>${z||'—'}</option>`).join('')}</select></label><label class="pcap">Qtd.<input name="c_q" type="number" min="1" max="9999" inputmode="numeric" value="${it.qty||1}"></label><label class="pcap">Custo un.<input name="c_c" inputmode="decimal" placeholder="0,00" value="${fromCents(it.unitCost)}" aria-label="Custo por unidade (R$)"></label><button type="button" data-rm-pl aria-label="Remover item">${svg('x',18)}</button></div>`;
+ const novaLinha=()=>{const p0=ordemPecas()[0];return {productId:p0?.id||'',size:p0?'M':'',qty:1,unitCost:p0?.cost||0}};
+ openDlg(n?'Nova compra':'Editar compra',`<div class="grid2"><label class="field">Fornecedor<select name="supplierId"><option value="">Sem fornecedor</option>${S.suppliers.map(s=>`<option value="${s.id}" ${s.id===p.supplierId?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label><label class="field">Data<input name="date" type="date" value="${p.date||''}"></label></div>
+  <div class="grid2"><label class="field">Situação<select name="status"><option value="Pedido" ${p.status!=='Recebido'?'selected':''}>Pedido feito</option><option value="Recebido" ${p.status==='Recebido'?'selected':''}>Recebido</option></select></label><label class="field">Já pago (R$)<input name="paid" inputmode="decimal" value="${fromCents(p.paid)}"></label></div>
+  ${p.stockApplied?'<p class="note">As peças desta compra já entraram no estoque. Mudar os itens aqui não mexe mais no estoque.</p>':''}
+  ${p.reportedTotal!=null?`<p class="note">Compra trazida da versão antiga com total de ${money(p.reportedTotal)}. Ao salvar, o total passa a ser a soma dos itens e do frete.</p>`:''}
+  <div class="field">Itens da compra (custo em R$)<div class="plines" id="plines">${(p.items.length?p.items:[novaLinha()]).map(linha).join('')}</div><button type="button" class="btn small" id="addpl" style="justify-self:start;margin-top:6px">${svg('plus',16)} Adicionar item</button></div>
+  <div class="grid2"><label class="field">Frete (R$)<input name="freight" inputmode="decimal" value="${fromCents(p.freight)}"></label><label class="field">Observação<input name="notes" value="${esc(p.notes||'')}" maxlength="300"></label></div>
+  <label class="check"><input type="checkbox" name="lancar" ${p.lancar?'checked':''}> Lançar nas Finanças (o pago e o que falta pagar)</label>
+  <div class="total"><span>Total</span><span id="ctot"></span></div><p class="note" id="creal"></p>`,
+  async f=>{const items=[...f.querySelectorAll('[data-pl]')].map(l=>{const pr=prod(l.querySelector('[name=c_p]').value);return {productId:pr?pr.id:'',name:pr?pr.name:l.querySelector('[name=c_n]').value.trim(),size:pr?l.querySelector('[name=c_s]').value:'',qty:Math.max(1,parseInt(l.querySelector('[name=c_q]').value)||1),unitCost:toCents(l.querySelector('[name=c_c]').value)}}).filter(i=>i.productId||i.name);
+   if(!items.length)return 'Adicione pelo menos 1 item (escolha a camisa ou escreva o nome do insumo).';
+   if(items.some(i=>i.productId&&!i.size))return 'Escolha o tamanho de cada camisa.';
+   const np={...p,supplierId:f.supplierId.value,date:f.date.value,status:f.status.value,paid:toCents(f.paid.value),freight:toCents(f.freight.value),notes:f.notes.value.trim(),items,lancar:f.lancar.checked};delete np.reportedTotal;
+   if(np.paid>compraTotal(np))return 'O valor pago passa do total da compra ('+money(compraTotal(np))+').';
+   np.entIds=np.entIds||[uid(),uid()];
+   if(np.status==='Recebido'&&!np.stockApplied){const pecas=compraPecas(np),frete=pecas?np.freight/pecas:0;const add={};
+    items.forEach(i=>{if(!i.productId)return;(add[i.productId]??={c:0,q:{}});add[i.productId].q[i.size]=(add[i.productId].q[i.size]||0)+i.qty;if(i.unitCost)add[i.productId].c=Math.round(i.unitCost+frete)});
+    Object.entries(add).forEach(([id,a])=>{const pr=prod(id);if(!pr)return;upsert('products',{...pr,cost:a.c||pr.cost,stock:Object.fromEntries(SIZES.map(z=>[z,(pr.stock[z]||0)+(a.q[z]||0)]))})});
+    np.stockApplied=true}
+   upsert('purchases',np);syncCompraFin(np);toast(np.stockApplied&&!p.stockApplied?'Compra recebida: peças somadas ao estoque e custo atualizado.':n?'Compra salva.':'Compra atualizada.')},
+  n?null:()=>{if(!confirm('Excluir esta compra?'+(p.stockApplied?' As peças continuam no estoque.':'')+(p.entIds?' Os lançamentos ligados a ela nas Finanças também saem.':'')))return false;(p.entIds||[]).forEach(id=>{if(S.entries.some(e=>e.id===id))remove('entries',id)});remove('purchases',p.id);toast('Compra excluída.');return true},
+  form=>{const box=form.querySelector('#plines');
+   const conta=()=>{const items=[...box.querySelectorAll('[data-pl]')].map(l=>({qty:parseInt(l.querySelector('[name=c_q]').value)||0,unitCost:toCents(l.querySelector('[name=c_c]').value)}));const t={items,freight:toCents(form.freight.value)};
+    form.querySelector('#ctot').textContent=money(compraTotal(t));const cr=custoReal(t);form.querySelector('#creal').textContent=cr?'Custo real por item (com o frete): '+money(cr):''};
+   const liga=()=>{box.querySelectorAll('[data-pl]').forEach(l=>{const sel=l.querySelector('[name=c_p]'),nm=l.querySelector('[name=c_n]'),sz=l.querySelector('[name=c_s]');
+    sel.onchange=()=>{const pr=prod(sel.value);nm.hidden=!!pr;if(pr&&!sz.value)sz.value='M';if(!pr)sz.value='';const c=l.querySelector('[name=c_c]');if(pr&&!c.value&&pr.cost)c.value=fromCents(pr.cost);conta()};
+    l.querySelector('[data-rm-pl]').onclick=()=>{l.remove();conta()}})};
+   form.querySelector('#addpl').onclick=()=>{box.insertAdjacentHTML('beforeend',linha(novaLinha()));liga();conta()};
+   form.addEventListener('input',conta);liga();conta()})}
+
+/* ---------- Preços e margem ---------- */
+function margem(preco,custo,taxa,extra){const liq=preco*(1-taxa/100)-extra,sobra=liq-custo;return {sobra,mg:preco?sobra/preco*100:0}}
+function vPrecos(){const c=cfgDrop(),comCusto=S.products.filter(p=>p.cost>0),custoMed=comCusto.length?Math.round(comCusto.reduce((a,p)=>a+p.cost,0)/comCusto.length):0;
+ const ms=modelos();
+ return `<h1 class="page">Preços e margem</h1><p class="lead">Teste preços antes de decidir. A margem aqui é bruta: não conta impostos nem despesas do mês.</p>
+ <div class="grid4"><button class="kpi go" data-mod="drop-cfg"><small>Preço normal</small><strong>${money(c.normal)}</strong><span>tocar para mudar ›</span></button><button class="kpi go" data-mod="drop-cfg"><small>Pré-venda</small><strong>${money(c.presale)}</strong><span>tocar para mudar ›</span></button><div class="kpi"><small>Custo médio</small><strong>${money(custoMed)}</strong><span>${pl(comCusto.length,'peça com custo','peças com custo')}</span></div><div class="kpi"><small>Diferença</small><strong>${money(c.normal-c.presale)}</strong><span>normal − pré-venda</span></div></div>
+ <div class="sec"><h3>Simulador</h3><form class="card sim" id="fsim" onsubmit="return false">
+  <label class="field">Começar pela peça<select name="peca">${optsPecas('','Custo médio')}</select></label>
+  <div class="grid2"><label class="field">Custo da peça (R$)<input name="custo" inputmode="decimal" value="${fromCents(custoMed)}"></label><label class="field">Preço de venda (R$)<input name="preco" inputmode="decimal" value="${fromCents(c.normal)}"></label></div>
+  <div class="grid2"><label class="field">Taxa (%)<input name="taxa" inputmode="decimal" value="0"></label><label class="field">Frete por peça (R$)<input name="extra" inputmode="decimal" value=""></label></div>
+  <label class="field">Margem que você quer (%)<input name="alvo" inputmode="decimal" value="40"></label><p class="note">Taxa: o que a maquininha ou o link de pagamento cobra. Frete por peça: frete e embalagem divididos por peça.</p>
+  <div class="grid4" id="simRes"></div></form></div>
+ <div class="sec"><h3>Margem por modelo</h3>${lista(ms,md=>{const p0=md.itens[0],cu=p0.cost||0;if(!cu)return `<button class="item" data-edit-prod="${p0.id}"><span class="grow"><b>${esc(md.nome)}</b><small>Sem custo cadastrado. Toque para colocar o custo.</small></span><span class="end"><span class="tag warn">sem custo</span></span></button>`;
+  const a=margem(c.normal,cu,0,0),b=margem(c.presale,cu,0,0);return `<div class="item"><span class="grow"><b>${esc(md.nome)}</b><small>Custo ${money(cu)} · normal sobra ${money(a.sobra)} (${pctTxt(a.mg)})</small><small>Pré-venda sobra ${money(b.sobra)} (${pctTxt(b.mg)})</small></span><span class="end"><span class="tag ${b.mg<20?'warn':'ok'}">${pctTxt(b.mg)}</span></span></div>`},'Cadastre peças no Estoque.')}</div>`}
+function simular(f){const custo=toCents(f.custo.value),preco=toCents(f.preco.value),taxa=Math.min(99,Math.max(0,numBR(f.taxa.value))),extra=toCents(f.extra.value),alvo=Math.min(95,Math.max(0,numBR(f.alvo.value)));
+ const r=margem(preco,custo,taxa,extra),markup=custo?preco/custo:0,precoAlvo=Math.ceil((custo+extra)/Math.max(.01,1-taxa/100-alvo/100));
+ f.querySelector('#simRes').innerHTML=`<div class="kpi"><small>Sobra por peça</small><strong class="${r.sobra<0?'badc':'okc'}">${money(Math.round(r.sobra))}</strong><span>depois de taxa e frete</span></div><div class="kpi"><small>Margem</small><strong>${pctTxt(r.mg)}</strong><span>do preço de venda</span></div><div class="kpi"><small>Markup</small><strong>${markup?markup.toLocaleString('pt-BR',{maximumFractionDigits:2})+'×':'—'}</strong><span>preço ÷ custo</span></div><div class="kpi"><small>Preço para ${pctTxt(alvo)}</small><strong>${alvo+taxa<100?money(precoAlvo):'—'}</strong><span>margem que você quer</span></div>`}
+
+/* ---------- Drop e pré-vendas ---------- */
+const resTot=r=>r.qty*r.price;
+const resNome=r=>prod(r.productId)?nomeCurto(prod(r.productId)):(r.name||'Peça');
+const planoDe=pid=>S.dropPlan.find(x=>x.id==='plan-'+pid);
+function vDrop(){const c=cfgDrop(),ab=S.reservations.filter(r=>r.status!=='Cancelada'),fl=filtro.reservas;
+ const pecas=ab.reduce((a,r)=>a+r.qty,0),valor=ab.reduce((a,r)=>a+resTot(r),0),rec=ab.reduce((a,r)=>a+(r.received||0),0);
+ const faltaMeta=Math.max(0,c.meta-rec),nMeta=c.presale?Math.ceil(faltaMeta/c.presale):0,pMeta=c.meta?Math.min(100,Math.round(rec/c.meta*100)):0;
+ const reservado=(pid,z)=>ab.filter(r=>r.productId===pid&&r.size===z).reduce((a,r)=>a+r.qty,0);
+ const ps=ordemPecas(),totZ=Object.fromEntries(SIZES.map(z=>[z,ps.reduce((a,p)=>a+(+planoDe(p.id)?.[z]||0),0)])),totPlan=SIZES.reduce((a,z)=>a+totZ[z],0);
+ const list=S.reservations.filter(r=>fl==='todas'||(fl==='abertas'?r.status==='Reservada':r.status===('Entregue'))).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ return `<h1 class="page">Drop e pré-vendas</h1><p class="lead">${esc(c.nome)}: pré-venda a ${money(c.presale)} e depois ${money(c.normal)}. Reserva não é estoque: as peças só saem do estoque quando você entrega.</p>
+ <div class="row" style="margin-bottom:12px"><button class="btn main" data-mod="reserva-nova">${svg('plus',18)} Pré-venda</button><button class="btn" data-mod="drop-cfg">${svg('etiqueta',18)} Ajustar drop</button></div>
+ <div class="grid4"><div class="kpi"><small>Pré-vendas</small><strong>${pecas}</strong><span>${pl(ab.length,'reserva','reservas')}</span></div><div class="kpi"><small>Valor reservado</small><strong>${money(valor)}</strong><span>se todos pagarem</span></div><div class="kpi"><small>Caixa recebido</small><strong class="okc">${money(rec)}</strong><span>já entrou</span></div><div class="kpi"><small>A receber</small><strong>${money(valor-rec)}</strong><span>dos clientes</span></div></div>
+ ${c.meta?`<div class="card meta"><div class="meta-h"><b>${esc(c.metaNome||'Meta de caixa')}: ${money(c.meta)}</b><small>${faltaMeta?'faltam '+money(faltaMeta)+' · cerca de '+pl(nMeta,'pré-venda paga','pré-vendas pagas'):'meta de caixa batida!'}</small></div><div class="meta-l"><span>Caixa</span><div class="inv-bar"><i style="width:${pMeta}%"></i></div><span>${pMeta}%</span></div></div>`:''}
+ <div class="sec"><h3>Pré-vendas</h3><div class="seg">${[['abertas','Reservadas'],['entregues','Entregues'],['todas','Todas']].map(([v,l])=>`<button data-seg="reservas:${v}" class="${fl===v?'on':''}">${l}</button>`).join('')}</div>
+ ${lista(list,r=>{const f=resTot(r)-(r.received||0);return `<button class="item" data-ed="reservations:${r.id}"><span class="grow"><b>${esc(r.client||'Cliente')}</b><small>${esc(resNome(r))} ${esc(r.size||'')} ×${esc(r.qty)} · ${r.date?dataBR(r.date):'sem data'}</small></span><span class="end"><b>${money(resTot(r))}</b><span class="tag ${r.status==='Cancelada'?'bad':r.status==='Entregue'?'ok':f>0?'warn':'ok'}">${r.status==='Reservada'?(f>0?'falta '+money(f):'pago'):esc(r.status)}</span></span></button>`},'Nenhuma pré-venda aqui.')}</div>
+ <div class="sec"><h3>Grade de tamanhos planejada</h3><p class="note" style="margin-bottom:10px">Quantas de cada tamanho você quer produzir. Toque na peça para mudar. Total: <b>${pl(totPlan,'peça','peças')}</b> · ${SIZES.map(z=>z+' '+totZ[z]).join(' · ')}</p>
+ ${lista(ps,p=>{const pl0=planoDe(p.id)||{},n=SIZES.reduce((a,z)=>a+(+pl0[z]||0),0),rs=SIZES.reduce((a,z)=>a+reservado(p.id,z),0);return `<button class="item" data-plano="${p.id}"><img src="${esc(p.image||LOGO)}" alt="" loading="lazy" onerror="this.src='${LOGO}'"><span class="grow"><b>${esc(nomeCurto(p))}</b><span class="sizes">${SIZES.map(z=>`<span>${z} ${+pl0[z]||0}${reservado(p.id,z)?' / '+reservado(p.id,z)+' res.':''}</span>`).join('')}</span></span><span class="end"><b>${n}</b><span class="tag ${rs?'ok':''}">${rs} res.</span></span></button>`},'Cadastre peças no Estoque.')}</div>
+ <div class="sec"><h3>Simulação de caixa</h3>${lista([10,20,30,40,50],n=>{const v=n*c.presale,d=v-c.meta;return `<div class="item"><span class="grow"><b>${n} pré-vendas pagas</b><small>${c.meta?(d>=0?'passa a meta em ':'faltam ')+money(Math.abs(d)):'sem meta de caixa definida'}</small></span><span class="end"><b>${money(v)}</b></span></div>`},'')}<p class="note" style="margin-top:8px">Não desconta taxas, frete nem devoluções.</p></div>`}
+function formDrop(){const c=cfgDrop();openDlg('Ajustar drop',`<label class="field">Nome do drop<input name="nome" value="${esc(c.nome)}" maxlength="60" required></label>
+  <div class="grid2"><label class="field">Pré-venda (R$)<input name="presale" inputmode="decimal" value="${fromCents(c.presale)}" required></label><label class="field">Preço normal (R$)<input name="normal" inputmode="decimal" value="${fromCents(c.normal)}" required></label></div>
+  <div class="grid2"><label class="field">Meta de caixa (R$)<input name="meta" inputmode="decimal" value="${fromCents(c.meta)}"></label><label class="field">Para quê<input name="metaNome" value="${esc(c.metaNome||'')}" maxlength="60" placeholder="Ex.: entrada do fornecedor"></label></div>
+  <p class="note">Isso não muda o preço das peças no Estoque. Serve para as pré-vendas e para o simulador.</p>`,
+  async f=>{const presale=toCents(f.presale.value),normal=toCents(f.normal.value);if(presale<=0||normal<=0)return 'Informe os dois preços.';upsert('settings',{...c,nome:f.nome.value.trim()||DROP_PADRAO.nome,presale,normal,meta:toCents(f.meta.value),metaNome:f.metaNome.value.trim()});toast('Drop atualizado.')})}
+function formPlano(pid){const p=prod(pid);if(!p)return;const g=planoDe(pid)||{id:'plan-'+pid,productId:pid};
+ openDlg('Grade: '+nomeCurto(p),`<div class="field">Quantas produzir em cada tamanho<div class="sizegrid">${SIZES.map(z=>`<label>${z}<input name="z_${z}" type="number" min="0" max="9999" inputmode="numeric" value="${+g[z]||0}"></label>`).join('')}</div></div><p class="note">É só planejamento: não mexe no estoque.</p>`,
+  async f=>{upsert('dropPlan',{...g,...Object.fromEntries(SIZES.map(z=>[z,Math.max(0,parseInt(f['z_'+z].value)||0)]))});toast('Grade salva.')})}
+function formReserva(r){if(!S.products.length)return toast('Cadastre uma peça primeiro.');const n=!r,c=cfgDrop();r=r||{id:uid(),client:'',productId:ordemPecas()[0].id,size:'M',qty:1,price:c.presale,received:0,method:'Pix',date:today(),status:'Reservada'};
+ const entregue=r.status==='Entregue'&&r.saleId;
+ openDlg(n?'Nova pré-venda':'Editar pré-venda',`<div class="grid2"><label class="field">Cliente<input name="client" value="${esc(r.client)}" maxlength="80" required placeholder="Nome ou @"></label><label class="field">Data<input name="date" type="date" value="${r.date||''}"></label></div>
+  <label class="field">Peça<select name="productId" ${entregue?'disabled':''}>${r.productId&&prod(r.productId)?'':`<option value="">${esc(r.name||'Escolha a peça')}</option>`}${optsPecas(r.productId)}</select></label>
+  <div class="grid2"><label class="field">Tamanho<select name="size" ${entregue?'disabled':''}>${SIZES.map(z=>`<option ${z===r.size?'selected':''}>${z}</option>`).join('')}</select></label><label class="field">Quantidade<input name="qty" type="number" min="1" max="99" inputmode="numeric" value="${r.qty}" ${entregue?'disabled':''}></label></div>
+  <div class="grid2"><label class="field">Preço por peça (R$)<input name="price" inputmode="decimal" value="${fromCents(r.price)}"></label><label class="field">Já recebido (R$)<input name="received" inputmode="decimal" value="${fromCents(r.received)}"></label></div>
+  <div class="grid2"><label class="field">Pagamento<select name="method">${PAGTOS.map(x=>`<option ${x===r.method?'selected':''}>${x}</option>`).join('')}</select></label><label class="field">Situação<select name="status" ${entregue?'disabled':''}>${['Reservada','Entregue','Cancelada'].map(x=>`<option ${x===r.status?'selected':''}>${x}</option>`).join('')}</select></label></div>
+  ${entregue?'<p class="note">Já entregue: virou venda e saiu do estoque. Para mudar peças, edite a venda em Vendas.</p>':'<label class="check"><input type="checkbox" name="entregar"> Entregar agora: vira venda e baixa o estoque</label>'}`,
+  async f=>{const client=f.client.value.trim();if(!client)return 'Informe o cliente.';const price=toCents(f.price.value),received=toCents(f.received.value);
+   const nr={...r,client,date:f.date.value,price,received,method:f.method.value};
+   if(!entregue){nr.productId=f.productId.value;nr.size=f.size.value;nr.qty=Math.max(1,parseInt(f.qty.value)||1);nr.status=f.status.value}
+   if(!nr.productId&&!nr.name)return 'Escolha a peça.';if(price<=0)return 'Informe o preço.';if(received>resTot(nr))return 'O valor recebido passa do total ('+money(resTot(nr))+').';
+   if(!entregue&&(f.entregar?.checked||(nr.status==='Entregue'&&r.status!=='Entregue'))){const p=prod(nr.productId);if(!p)return 'Escolha uma peça do estoque para entregar.';const tem=p.stock[nr.size]||0;
+    if(tem<nr.qty)return 'Sem estoque para entregar: '+nomeCurto(p)+' '+nr.size+(tem?' (só tem '+pl(tem,'peça','peças')+').':' (acabou).')+' Dê entrada no estoque primeiro.';
+    upsert('products',{...p,stock:{...p.stock,[nr.size]:tem-nr.qty}});const sid=uid();
+    upsert('sales',{id:sid,date:today(),client,channel:'Pré-venda',payment:nr.method,status:received>=resTot(nr)?'Pago':'Pendente',discount:0,items:[{productId:p.id,size:nr.size,qty:nr.qty,price}],notes:'Pré-venda entregue'+(received&&received<resTot(nr)?' · já recebido '+money(received):'')});
+    nr.status='Entregue';nr.saleId=sid}
+   upsert('reservations',nr);toast(nr.saleId&&!r.saleId?'Entregue: virou venda e o estoque baixou.':n?'Pré-venda registrada.':'Pré-venda atualizada.')},
+  n?null:()=>{if(!confirm('Excluir esta pré-venda?'+(entregue?' A venda criada continua em Vendas.':'')))return false;remove('reservations',r.id);toast('Pré-venda excluída.');return true})}
+
+/* ---------- Patrimônio ---------- */
+function patrAgora(){const estoque=S.products.reduce((a,p)=>a+totalStock(p)*(p.cost||0),0),estoqueVenda=S.products.reduce((a,p)=>a+totalStock(p)*p.price,0);
+ const receber=S.sales.filter(s=>s.status==='Pendente').reduce((a,s)=>a+saleTotal(s),0)+S.reservations.filter(r=>r.status==='Reservada').reduce((a,r)=>a+Math.max(0,resTot(r)-(r.received||0)),0)+S.entries.filter(e=>e.type==='Entrada'&&!e.paid).reduce((a,e)=>a+e.value,0);
+ const pagar=S.entries.filter(e=>e.type==='Saída'&&!e.paid).reduce((a,e)=>a+e.value,0)+S.purchases.filter(p=>!p.lancar).reduce((a,p)=>a+compraFalta(p),0);
+ return {estoque,estoqueVenda,receber,pagar}}
+const patrLiq=w=>(w.cash||0)+(w.stock||0)+(w.receivables||0)+(w.equipment||0)+(w.other||0)-(w.liabilities||0);
+function vPatr(){const a=patrAgora(),hs=S.wealth.slice().sort((x,y)=>(x.date||'').localeCompare(y.date||'')),ult=hs[hs.length-1],ult6=hs.slice(-6),max=Math.max(1,...ult6.map(w=>Math.abs(patrLiq(w))));
+ return `<h1 class="page">Patrimônio</h1><p class="lead">O que a marca tem menos o que ela deve. Não é o preço da marca nem o lucro. Registre uma vez por mês para ver a evolução.</p>
+ <div class="row" style="margin-bottom:12px"><button class="btn main" data-mod="patr-novo">${svg('plus',18)} Registrar o mês</button></div>
+ <div class="grid4"><div class="kpi"><small>Último registro</small><strong class="${ult&&patrLiq(ult)<0?'badc':''}">${ult?money(patrLiq(ult)):'—'}</strong><span>${ult?dataBR(ult.date):'ainda não registrado'}</span></div><div class="kpi"><small>Estoque a custo</small><strong>${money(a.estoque)}</strong><span>${money(a.estoqueVenda)} em preço de venda</span></div><div class="kpi"><small>A receber</small><strong>${money(a.receber)}</strong><span>vendas, pré-vendas e entradas</span></div><div class="kpi"><small>A pagar</small><strong class="${a.pagar?'badc':''}">${money(a.pagar)}</strong><span>contas e compras</span></div></div>
+ <div class="sec"><h3>Evolução</h3>${ult6.length?`<div class="card"><div class="chart patr">${ult6.map((w,i)=>{const v=patrLiq(w);return `<div class="${i===ult6.length-1?'cur':''}"><small class="${v<0?'badc':''}">${money(v).replace(',00','')}</small><i style="height:${Math.max(2,Math.abs(v)/max*90)}%"></i><small>${w.date?dataBR(w.date).slice(0,5):''}</small></div>`}).join('')}</div></div>`:vazio('Registre o primeiro mês para ver o gráfico.')}</div>
+ <div class="sec"><h3>Registros</h3>${lista(hs.slice().reverse(),w=>`<button class="item" data-ed="wealth:${w.id}"><span class="grow"><b>${dataBR(w.date)||'Sem data'}</b><small>Tem ${money(patrLiq(w)+(w.liabilities||0))} · deve ${money(w.liabilities||0)}${w.note?' · '+esc(w.note):''}</small></span><span class="end"><b class="${patrLiq(w)<0?'badc':''}">${money(patrLiq(w))}</b></span></button>`,'Nenhum registro ainda.')}</div>`}
+function formPatr(w){const n=!w,a=patrAgora();w=w||{id:uid(),date:today(),cash:0,stock:a.estoque,receivables:a.receber,equipment:0,other:0,liabilities:a.pagar,note:''};
+ const campo=(k,l)=>`<label class="field">${l}<input name="${k}" inputmode="decimal" value="${fromCents(w[k])}"></label>`;
+ openDlg(n?'Registrar o mês':'Editar registro',`<div class="grid2"><label class="field">Data<input name="date" type="date" value="${w.date||''}" required></label>${campo('cash','Caixa e banco (R$)')}</div>
+  <div class="grid2">${campo('stock','Estoque a custo (R$)')}${campo('receivables','A receber (R$)')}</div>
+  <div class="grid2">${campo('equipment','Equipamentos (R$)')}${campo('other','Outros bens (R$)')}</div>
+  <div class="grid2">${campo('liabilities','Dívidas (R$)')}<label class="field">Observação<input name="note" value="${esc(w.note||'')}" maxlength="120" placeholder="Ex.: inventário conferido"></label></div>
+  ${n?'<p class="note">Estoque, a receber e dívidas (contas e compras a pagar) já vêm preenchidos com os números do app. Confira e ajuste.</p>':''}`,
+  async f=>{if(!f.date.value)return 'Informe a data.';upsert('wealth',{...w,date:f.date.value,...Object.fromEntries(['cash','stock','receivables','equipment','other','liabilities'].map(k=>[k,toCents(f[k].value)])),note:f.note.value.trim()});toast('Registro salvo.')},
+  n?null:()=>{if(!confirm('Excluir este registro?'))return false;remove('wealth',w.id);toast('Registro excluído.');return true})}
+
+/* ---------- Relatórios ---------- */
+function barras(arr,fmt){const max=Math.max(1,...arr.map(x=>x.n));return arr.length?`<div class="card rel">${arr.map(x=>`<div class="rel-l"><span>${esc(x.l)}</span><b>${fmt(x)}</b><div class="bar"><i style="width:${Math.max(2,Math.round(x.n/max*100))}%"></i></div></div>`).join('')}</div>`:vazio('Sem vendas pagas neste período.')}
+function agrupa(linhas,chave){const m=new Map();linhas.forEach(x=>{const k=chave(x);const e=m.get(k)||{l:k,n:0,v:0};e.n+=x.qty;e.v+=x.qty*x.price;m.set(k,e)});return [...m.values()].sort((a,b)=>b.n-a.n||b.v-a.v)}
+function relVendas(){const k=filtro.rel;return S.sales.filter(v=>v.status==='Pago'&&(!k||mesKey(v.date||'')===k))}
+function vRel(){const k=filtro.rel,vs=relVendas(),linhas=vs.flatMap(v=>v.items.map(i=>({...i,v})));
+ const total=vs.reduce((a,v)=>a+saleTotal(v),0),pecas=linhas.reduce((a,i)=>a+i.qty,0),custo=linhas.reduce((a,i)=>a+i.qty*(prod(i.productId)?.cost||0),0);
+ const opts=[...new Set(S.sales.map(s=>mesKey(s.date||'')).filter(Boolean))].sort().reverse();
+ const porVenda=(campo)=>{const m=new Map();vs.forEach(v=>{const key=v[campo]||'Não informado',e=m.get(key)||{l:key,n:0,v:0};e.n++;e.v+=saleTotal(v);m.set(key,e)});return [...m.values()].sort((a,b)=>b.v-a.v)};
+ const st=S.siteStats.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ return `<h1 class="page">Relatórios</h1><p class="lead">O que vendeu, em que tamanho e por onde. Conta só as vendas pagas.</p>
+ <div class="row" style="margin-bottom:12px"><select data-filtro="rel" aria-label="Período" style="width:auto;flex:1;min-width:0"><option value="">Todo o período</option>${opts.map(o=>`<option value="${o}" ${o===k?'selected':''}>${new Date(o+'-15T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</option>`).join('')}</select><button class="btn" data-mod="csv">${svg('subir',18)} Baixar planilha</button></div>
+ <div class="grid4"><div class="kpi"><small>Vendido</small><strong>${money(total)}</strong><span>${pl(vs.length,'venda','vendas')}</span></div><div class="kpi"><small>Peças</small><strong>${pecas}</strong><span>vendidas</span></div><div class="kpi"><small>Ticket médio</small><strong>${money(vs.length?Math.round(total/vs.length):0)}</strong><span>por venda</span></div><div class="kpi"><small>Lucro</small><strong class="${total-custo<0?'badc':'okc'}">${money(total-custo)}</strong><span>vendas − custo das peças</span></div></div>
+ <div class="sec"><h3>Por modelo</h3>${barras(agrupa(linhas,i=>prod(i.productId)?modeloDe(prod(i.productId)):'Peça excluída'),x=>pl(x.n,'peça','peças')+' · '+money(x.v))}</div>
+ <div class="sec"><h3>Por tamanho</h3>${barras(SIZES.map(z=>({l:z,n:linhas.filter(i=>i.size===z).reduce((a,i)=>a+i.qty,0)})).filter(x=>x.n),x=>pl(x.n,'peça','peças'))}</div>
+ <div class="sec"><h3>Por canal</h3>${barras(porVenda('channel').map(x=>({...x,n:x.v,q:x.n})),x=>pl(x.q,'venda','vendas')+' · '+money(x.v))}</div>
+ <div class="sec"><h3>Por pagamento</h3>${barras(porVenda('payment').map(x=>({...x,n:x.v,q:x.n})),x=>pl(x.q,'venda','vendas')+' · '+money(x.v))}</div>
+ <div class="sec"><h3>Visitas do site</h3><p class="note" style="margin-bottom:10px">Números copiados do Google Analytics por você. Não é contagem ao vivo.</p>
+ <div class="row" style="margin-bottom:10px"><button class="btn" data-mod="site-novo">${svg('plus',18)} Registrar números</button><a class="btn" href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer">${svg('link',18)} Abrir Analytics</a></div>
+ ${lista(st,s=>`<button class="item" data-ed="siteStats:${s.id}"><span class="grow"><b>${dataBR(s.date)||'Sem data'}</b><small>${pl(Number(s.views)||0,'página vista','páginas vistas')} · ${pl(Number(s.clicks)||0,'clique de compra','cliques de compra')}</small></span><span class="end"><b>${Number(s.visitors)||0}</b><span class="tag">visitantes</span></span></button>`,'Nenhum número registrado.')}</div>`}
+function formSite(s){const n=!s;s=s||{id:uid(),date:today(),visitors:0,views:0,clicks:0};
+ openDlg(n?'Visitas do site':'Editar visitas',`<label class="field">Data ou fim do período<input name="date" type="date" value="${s.date||''}" required></label><div class="grid2"><label class="field">Visitantes<input name="visitors" type="number" min="0" inputmode="numeric" value="${s.visitors||0}"></label><label class="field">Páginas vistas<input name="views" type="number" min="0" inputmode="numeric" value="${s.views||0}"></label></div><label class="field">Cliques de compra<input name="clicks" type="number" min="0" inputmode="numeric" value="${s.clicks||0}"></label>`,
+  async f=>{if(!f.date.value)return 'Informe a data.';upsert('siteStats',{...s,date:f.date.value,visitors:Math.max(0,parseInt(f.visitors.value)||0),views:Math.max(0,parseInt(f.views.value)||0),clicks:Math.max(0,parseInt(f.clicks.value)||0)});toast('Números salvos.')},
+  n?null:()=>{if(!confirm('Excluir este registro?'))return false;remove('siteStats',s.id);toast('Registro excluído.');return true})}
+function baixarCSV(){const vs=relVendas(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const rows=[['Data','Cliente','Peça','Tamanho','Qtd','Preço','Canal','Pagamento','Total da venda'],...vs.flatMap(v=>v.items.map(i=>[dataBR(v.date),v.client,prod(i.productId)?.name||'Peça excluída',i.size,i.qty,fromCents(i.price),v.channel,v.payment,fromCents(saleTotal(v))]))];
+ const bl=new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'});const l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download='blessaint-vendas-'+(filtro.rel||'tudo')+'.csv';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000);toast('Planilha baixada.')}
+
+/* ---------- Calculadora ---------- */
+let calc={v:'0',l:null,op:null,fresh:true};
+const CALC_K=['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','±','0',',','='];
+const CALC_NOME={'C':'Limpar','⌫':'Apagar','%':'Por cento','÷':'Dividir','×':'Multiplicar','−':'Menos','+':'Mais','±':'Trocar sinal',',':'Vírgula','=':'Igual'};
+const calcTxt=()=>{const [i,d]=calc.v.split('.');const n=Number(i);return (Number.isFinite(n)&&Math.abs(n)<1e15?n.toLocaleString('pt-BR'):i).replace(/^0$/,i==='-0'?'-0':'0')+(d!==undefined?','+d:'')};
+function calcOp(a,op,b){if(op==='+')return a+b;if(op==='−')return a-b;if(op==='×')return a*b;if(op==='÷'){if(b===0)throw Error('Não dá para dividir por zero.');return a/b}return b}
+function calcTecla(k){const c=calc;
+ if(k==='C'){calc={v:'0',l:null,op:null,fresh:true};return}
+ if(/^\d$/.test(k)){c.v=c.fresh||c.v==='0'?k:(c.v.replace(/[-.]/g,'').length<15?c.v+k:c.v);c.fresh=false;return}
+ if(k===','){if(c.fresh){c.v='0.';c.fresh=false}else if(!c.v.includes('.'))c.v+='.';return}
+ if(k==='⌫'){c.v=c.fresh?'0':(c.v.slice(0,-1)||'0');if(c.v==='-')c.v='0';return}
+ if(k==='±'){c.v=c.v.startsWith('-')?c.v.slice(1):(c.v==='0'?'0':'-'+c.v);return}
+ if(k==='%'){c.v=String(Number(c.v)/100);c.fresh=true;return}
+ const num=Number(c.v);if(c.op!==null&&(!c.fresh||k==='=')){const r=calcOp(c.l,c.op,num);if(!Number.isFinite(r))throw Error('Resultado grande demais.');c.v=String(Number(r.toPrecision(12)));c.l=Number(c.v)}else c.l=num;
+ c.op=k==='='?null:k;c.fresh=true}
+function vCalc(){return `<h1 class="page">Calculadora</h1><p class="lead">Contas rápidas sem sair do app. No computador, dá para usar o teclado.</p>
+ <div class="card calc"><div class="calc-op" id="calcOp">${calc.op?esc(String(calc.l).replace('.',',')+' '+calc.op):''}</div><output id="calcV" aria-live="polite">${esc(calcTxt())}</output>
+ <div class="calc-k">${CALC_K.map(k=>`<button type="button" class="btn ${k==='='?'main':''} ${'÷×−+'.includes(k)?'op':''}" data-calc="${k}" aria-label="${CALC_NOME[k]||k}">${k==='⌫'?svg('apagar',22):k}</button>`).join('')}</div><p class="note" id="calcErr" role="status"></p></div>`}
+function calcAperta(k){const e=$('#calcErr');try{calcTecla(k);if(e)e.textContent=''}catch(x){calcTecla('C');if(e)e.textContent=x.message}const v=$('#calcV');if(v)v.textContent=calcTxt();const o=$('#calcOp');if(o)o.textContent=calc.op?String(calc.l).replace('.',',')+' '+calc.op:''}
+document.addEventListener('keydown',e=>{if(tab!=='calculadora'||dlg.open||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea'))return;const k=({'Enter':'=','Escape':'C','Backspace':'⌫','/':'÷','*':'×','-':'−','.':',',',':','})[e.key]||e.key;if(!CALC_K.includes(k)||k==='±')return;e.preventDefault();calcAperta(k)});
+
+/* ---------- Minhas tarefas ---------- */
+const itemTarefa=t=>`<div class="item tar ${t.done?'feita':''}"><button type="button" class="tar-ok" data-tar-ok="${t.id}" aria-label="${t.done?'Desmarcar':'Marcar como feita'}" aria-pressed="${!!t.done}">${t.done?svg('ok',20):''}</button><span class="grow"><b>${esc(t.text)}</b>${t.date?`<small>${dataBR(t.date)}</small>`:''}</span><button type="button" class="tar-del" data-tar-del="${t.id}" aria-label="Excluir tarefa">${svg('trash',18)}</button></div>`;
+function vTarefas(){const ts=S.tasks,fl=filtro.tar,list=ts.filter(t=>fl==='todas'||(fl==='feitas'?t.done:!t.done)).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(b.updatedAt||0)-(a.updatedAt||0));
+ return `<h1 class="page">Minhas tarefas</h1><p class="lead">${ts.filter(t=>t.done).length} de ${pl(ts.length,'tarefa concluída','tarefas concluídas')}. Ficam salvas junto com os dados, em todos os aparelhos.</p>
+ <form class="row tar-add" id="ftarefa"><input name="t" maxlength="180" placeholder="O que precisa ser feito?" aria-label="Nova tarefa" required><button class="btn main">${svg('plus',18)} Adicionar</button></form>
+ <div class="seg">${[['pend','Pendentes'],['feitas','Feitas'],['todas','Todas']].map(([v,l])=>`<button data-seg="tar:${v}" class="${fl===v?'on':''}">${l}</button>`).join('')}</div>
+ ${lista(list,itemTarefa,fl==='feitas'?'Nenhuma tarefa feita ainda.':'Nenhuma tarefa pendente.')}`}
+
+/* ---------- Central do projeto ---------- */
+function vCentral(){const ps=S.project,dec=ps.filter(x=>x.kind==='Decisão').sort((a,b)=>(b.date||'').localeCompare(a.date||'')),pen=ps.filter(x=>x.kind!=='Decisão').sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(b.date||'').localeCompare(a.date||''));
+ return `<h1 class="page">Central do projeto</h1><p class="lead">O que já foi decidido e o que ainda falta resolver na BLESSAINT, num lugar só.</p>
+ <div class="row" style="margin-bottom:12px"><button class="btn main" data-mod="dec-nova">${svg('plus',18)} Decisão</button><button class="btn" data-mod="pen-nova">${svg('plus',18)} Pendência</button></div>
+ <div class="grid4"><div class="kpi"><small>Decisões</small><strong>${dec.length}</strong><span>registradas</span></div><div class="kpi"><small>Pendências</small><strong>${pen.filter(x=>!x.done).length}</strong><span>em aberto</span></div></div>
+ <div class="sec"><h3>Pendências</h3>${lista(pen,x=>`<div class="item tar ${x.done?'feita':''}"><button type="button" class="tar-ok" data-proj-ok="${x.id}" aria-label="${x.done?'Reabrir':'Marcar como resolvida'}" aria-pressed="${!!x.done}">${x.done?svg('ok',20):''}</button><button type="button" class="grow tar-txt" data-ed="project:${x.id}"><b>${esc(x.text)}</b>${x.date?`<small>${dataBR(x.date)}</small>`:''}</button></div>`,'Nenhuma pendência.')}</div>
+ <div class="sec"><h3>Decisões</h3>${lista(dec,x=>`<button class="item tar" data-ed="project:${x.id}"><span class="prox-ic">${svg('prancheta',18)}</span><span class="grow"><b>${esc(x.text)}</b><small>${x.date?dataBR(x.date):'Sem data'}</small></span></button>`,'Nenhuma decisão registrada.')}</div>`}
+function formCentral(x,kind){const n=!x;x=x||{id:uid(),kind,text:'',date:today(),done:false};
+ openDlg((n?'Nova ':'Editar ')+(x.kind==='Decisão'?'decisão':'pendência'),`<label class="field">${x.kind==='Decisão'?'O que foi decidido':'O que falta resolver'}<textarea name="text" maxlength="600" required>${esc(x.text)}</textarea></label><label class="field">Data<input name="date" type="date" value="${x.date||''}"></label>`,
+  async f=>{const text=f.text.value.trim();if(!text)return 'Escreva o texto.';upsert('project',{...x,text,date:f.date.value});toast('Salvo.')},
+  n?null:()=>{if(!confirm('Excluir?'))return false;remove('project',x.id);toast('Excluído.');return true})}
+
+/* ---------- Busca geral ---------- */
+function resultadosBusca(q){q=norm(q).trim();if(q.length<2)return [];const R=[],tem=(...xs)=>norm(xs.join(' ')).includes(q),add=(g,t,s,a)=>R.push({g,t,s,a});
+ [...TABS,...MODS].forEach(([id,l,,d])=>{if(tem(l,d||''))add('Telas',l,d||'Aba',`data-go="${id}"`)});
+ S.products.forEach(p=>{if(tem(p.name,p.sku,p.collection))add('Peças',p.name,totalStock(p)+' un. · '+money(p.price),`data-edit-prod="${p.id}"`)});
+ S.sales.forEach(v=>{if(tem(v.client,v.channel,v.payment,v.notes,v.items.map(i=>prod(i.productId)?.name||'').join(' ')))add('Vendas',v.client||'Cliente não informado',dataBR(v.date)+' · '+money(saleTotal(v)),`data-edit-venda="${v.id}"`)});
+ S.budgets.forEach(b=>{if(tem(b.title,b.party,b.details))add('Orçamentos',b.title,(b.party||'')+' · '+money(b.value),`data-edit-orc="${b.id}"`)});
+ S.entries.forEach(e=>{if(tem(e.desc,e.category))add('Finanças',e.desc,(e.date?dataBR(e.date)+' · ':'')+money(e.value),`data-edit-ent="${e.id}"`)});
+ S.suppliers.forEach(s=>{if(tem(s.name,s.contact,s.phone,s.notes))add('Fornecedores',s.name,s.contact||'Fornecedor',`data-ed="suppliers:${s.id}"`)});
+ S.quotes.forEach(x=>{if(tem(x.product,fornNome(x.supplierId),x.notes))add('Preços',x.product,fornNome(x.supplierId)+' · '+money(x.unitPrice),`data-ed="quotes:${x.id}"`)});
+ S.purchases.forEach(p=>{if(tem(fornNome(p.supplierId),p.notes,(p.items||[]).map(i=>i.name).join(' ')))add('Compras',fornNome(p.supplierId),(p.date?dataBR(p.date)+' · ':'')+money(compraTotal(p)),`data-ed="purchases:${p.id}"`)});
+ S.reservations.forEach(r=>{if(tem(r.client,resNome(r)))add('Pré-vendas',r.client||'Cliente',resNome(r)+' '+(r.size||'')+' · '+r.status,`data-ed="reservations:${r.id}"`)});
+ S.tasks.forEach(t=>{if(tem(t.text))add('Tarefas',t.text,t.done?'Feita':'Pendente',`data-go="tarefas"`)});
+ S.project.forEach(x=>{if(tem(x.text))add('Central do projeto',x.text,x.kind,`data-ed="project:${x.id}"`)});
+ return R}
+function htmlBusca(){const q=filtro.busca,R=resultadosBusca(q);if(norm(q).trim().length<2)return vazio('Digite pelo menos 2 letras: nome de cliente, camisa, fornecedor, tarefa…');if(!R.length)return vazio('Nada encontrado para "'+esc(q)+'".');
+ const gs=[...new Set(R.map(r=>r.g))];return gs.map(g=>{const rs=R.filter(r=>r.g===g);return `<div class="sec"><h3>${esc(g)} <span class="prox-n">${rs.length}</span></h3><div class="list">${rs.slice(0,20).map(r=>`<button class="item" ${r.a}><span class="grow"><b>${esc(r.t)}</b><small>${esc(r.s)}</small></span><span class="prox-go">›</span></button>`).join('')}</div></div>`}).join('')}
+function vBusca(){return `<h1 class="page">Busca geral</h1><p class="lead">Procura em peças, vendas, orçamentos, finanças, fornecedores, compras, pré-vendas, tarefas e na central.</p>
+ <input class="search" id="buscaIn" type="search" placeholder="Buscar em tudo…" value="${esc(filtro.busca)}" aria-label="Buscar em tudo" autocomplete="off"><div id="buscaRes">${htmlBusca()}</div>`}
+
+/* ---------- Importar backup ---------- */
+const NOMES_K={products:'Peças',sales:'Vendas',budgets:'Orçamentos',entries:'Lançamentos de finanças',goals:'Metas do mês',suppliers:'Fornecedores',quotes:'Preços de fornecedores',purchases:'Compras',reservations:'Pré-vendas',dropPlan:'Grade planejada',settings:'Ajustes do drop',wealth:'Registros de patrimônio',siteStats:'Visitas do site',tasks:'Tarefas',project:'Decisões e pendências'};
+function acharPeca(nome){const n=norm(nome);let best=null;for(const p of S.products){const m=norm(modeloDe(p)),c=norm(corDe(p));if(m&&n.includes(m)&&(!c||n.includes(c))&&(!best||m.length>norm(modeloDe(best)).length))best=p}return best}
+// converte os dados da versão antiga (Next.js, objeto D) para as listas desta versão. IDs com "v9-" para não duplicar se importar de novo;
+// data de mudança bem antiga (1), para que o que você já editou aqui não seja trocado se importar o mesmo arquivo outra vez.
+function converterAntigo(D){const t=1,c=v=>Math.round((Number(v)||0)*100),r=Object.fromEntries(KINDS.map(k=>[k,[]])),fid={};
+ (D.suppliers||[]).forEach(s=>{const ja=S.suppliers.find(x=>norm(x.name)===norm(s.name));fid[s.id]=ja?ja.id:'v9-'+s.id;if(!ja)r.suppliers.push({id:'v9-'+s.id,name:s.name||'Fornecedor',contact:s.seller||'',phone:s.phone||'',notes:s.notes||'',updatedAt:t})});
+ const sid=id=>id?(fid[id]||'v9-'+id):'';
+ (D.quotes||[]).forEach(q=>{if(q.product&&Number(q.unitPrice)>0)r.quotes.push({id:'v9-'+q.id,product:q.product,supplierId:sid(q.supplierId),unitPrice:c(q.unitPrice),date:q.date||'',notes:q.notes||'',updatedAt:t})});
+ (D.purchases||[]).forEach(p=>{const paid=(p.payments||[]).reduce((a,x)=>a+(Number(x.amount)||0),0);r.purchases.push({id:'v9-'+p.id,supplierId:sid(p.supplierId),date:p.date||'',status:p.status==='Recebido'?'Recebido':'Pedido',items:(p.items||[]).map(i=>({productId:'',name:i.name||'Item',size:'',qty:Number(i.qty)||0,unitCost:c(i.unitCost)})),freight:0,paid:c(paid),reportedTotal:p.reportedTotal!=null?c(p.reportedTotal):null,notes:[p.status&&p.status!=='Recebido'?'Situação na versão antiga: '+p.status:'',p.notes||''].filter(Boolean).join(' · '),stockApplied:true,lancar:false,updatedAt:t})});
+ const invNome=id=>(D.inventory||[]).find(i=>i.id===id)?.name||id||'';
+ (D.planning?.reservations||[]).forEach(x=>{const nome=invNome(x.model),p=acharPeca(nome);r.reservations.push({id:'v9-'+x.id,client:x.customer||'Cliente',productId:p?.id||'',name:nome,size:SIZES.includes(x.size)?x.size:'M',qty:Number(x.qty)||1,price:c(x.price),received:c(x.received),method:PAGTOS.includes(x.method)?x.method:(x.method==='PIX'?'Pix':'Outro'),date:x.date||'',status:'Reservada',updatedAt:t})});
+ Object.entries(D.planning?.sizes||{}).forEach(([id,z])=>{const p=acharPeca(invNome(id));if(p)r.dropPlan.push({id:'plan-'+p.id,productId:p.id,...Object.fromEntries(SIZES.map(s=>[s,Number(z?.[s])||0])),updatedAt:t})});
+ if(D.meta?.prices)r.settings.push({...cfgDrop(),normal:c(D.meta.prices.normal)||DROP_PADRAO.normal,presale:c(D.meta.prices.presale)||DROP_PADRAO.presale,updatedAt:t});
+ (D.wealth||[]).forEach(w=>r.wealth.push({id:'v9-'+w.id,date:w.date||'',cash:c(w.cash),stock:c(w.stock),receivables:c(w.receivables),equipment:c(w.equipment),other:c(w.other),liabilities:c(w.liabilities),note:w.note||'Versão antiga',updatedAt:t}));
+ (D.siteAnalytics||[]).forEach(s=>r.siteStats.push({id:'v9-'+s.id,date:s.date||'',visitors:Number(s.visitors)||0,views:Number(s.views)||0,clicks:Number(s.clicks)||0,updatedAt:t}));
+ (D.meta?.studioTasks||[]).forEach(x=>r.tasks.push({id:'v9-'+x.id,text:String(x.text||'').slice(0,180),done:!!x.done,updatedAt:t}));
+ if(D.meta?.story)r.project.push({id:'v9-story',kind:'Decisão',text:'Situação registrada na versão antiga: '+D.meta.story,date:'',updatedAt:t});
+ (D.expenses||[]).forEach(e=>r.entries.push({id:'v9-'+e.id,date:e.date||'',desc:e.description||e.category||'Despesa',type:'Saída',category:['Estoque','Estampa / produção','Frete','Anúncios','Embalagem','Taxas'].includes(e.category)?e.category:'Outros',value:c(e.value),paid:true,updatedAt:t}));
+ const fora=[(D.sales||[]).length?pl(D.sales.length,'venda antiga','vendas antigas'):'',(D.inventory||[]).length?'o estoque antigo (o estoque daqui é o que vale)':''].filter(Boolean);
+ r._aviso=fora.length?'Ficam de fora: '+fora.join(' e ')+'. As vendas antigas não têm tamanho e poderiam duplicar as que você já lançou aqui.':'';
+ return r}
+function avisoCifrado(){openDlg('Backup trancado',`<p class="note">Este arquivo é o backup da versão antiga e está trancado com a senha que você usava lá. Por segurança, esta versão ainda não abre arquivos trancados.</p><p class="note">Nada foi mudado. Guarde o arquivo no Drive e peça ao Studio para fazer essa importação.</p>`,async()=>{},null,null,'Entendi')}
+async function importarArquivo(file){if(!file)return;if(file.size>15*1024*1024)return toast('Arquivo grande demais (máximo 15 MB).');let o;try{o=JSON.parse(await file.text())}catch{return toast('Esse arquivo não é um backup válido (.json).')}
+ if(o&&((o.payload&&o.payload.cipher)||(o.cipher&&o.iv)))return avisoCifrado();
+ let novo=null,origem='';
+ if(o&&o.app==='BLESSAINT Business'&&o.dados&&typeof o.dados==='object'){novo=normaliza(o.dados);origem='cópia desta versão'+(o.exportedAt?' de '+new Date(o.exportedAt).toLocaleDateString('pt-BR'):'')}
+ else{const d=o?.payload?.inventory?o.payload:o?.data?.inventory?o.data:o;if(d&&Array.isArray(d.inventory)&&(Array.isArray(d.suppliers)||Array.isArray(d.purchases))){novo=converterAntigo(d);origem='versão antiga'}}
+ if(!novo)return toast('Não reconheci este arquivo. Use a cópia baixada aqui ou o backup da versão antiga.');
+ const aviso=novo._aviso||'';delete novo._aviso;
+ // segurança: o id vira atributo no HTML; só letras, números, ponto, hífen e sublinhado
+ for(const k of KINDS)novo[k]=(novo[k]||[]).filter(x=>x&&typeof x==='object'&&x.id!=null).map(x=>({...x,id:String(x.id).replace(/[^\w.-]/g,'_')}));const cont=KINDS.map(k=>[k,(novo[k]||[]).length]).filter(x=>x[1]);
+ if(!cont.length)return toast('O arquivo não tem nada para importar.');
+ openDlg('Importar backup',`<p class="note">Origem: <b>${esc(origem)}</b>. O que já existe continua. Se o mesmo item estiver nos dois, fica a versão mais nova.</p><div class="list">${cont.map(([k,n])=>`<div class="item"><span class="grow"><b>${NOMES_K[k]}</b></span><span class="end"><span class="tag">${n}</span></span></div>`).join('')}</div>${aviso?`<p class="note">${esc(aviso)}</p>`:''}`,
+  async()=>{S=merge(S,novo);persist();toast('Backup importado.')},null,null,'Importar')}
+
+/* ---------- ligações dos módulos ---------- */
+const EDITA={suppliers:formForn,quotes:formCot,purchases:formCompra,reservations:formReserva,wealth:formPatr,siteStats:formSite,project:x=>formCentral(x)};
+function bindMods(m){
+ m.querySelectorAll('[data-mod]').forEach(b=>b.onclick=()=>{const a=b.dataset.mod;
+  if(a==='forn-novo')formForn();else if(a==='cot-nova')formCot();else if(a==='compra-nova')formCompra();else if(a==='reserva-nova')formReserva();else if(a==='drop-cfg')formDrop();
+  else if(a==='patr-novo')formPatr();else if(a==='site-novo')formSite();else if(a==='csv')baixarCSV();else if(a==='dec-nova')formCentral(null,'Decisão');else if(a==='pen-nova')formCentral(null,'Pendência')});
+ m.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.ed.split(':'),x=(S[k]||[]).find(y=>y.id===id);if(x&&EDITA[k])EDITA[k](x)});
+ m.querySelectorAll('[data-plano]').forEach(b=>b.onclick=()=>formPlano(b.dataset.plano));
+ m.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.seg.split(':');filtro[k]=v;render()});
+ const fr=m.querySelector('[data-filtro=rel]');if(fr)fr.onchange=()=>{filtro.rel=fr.value;render()};
+ const fsim=m.querySelector('#fsim');if(fsim){fsim.addEventListener('input',()=>simular(fsim));fsim.peca.onchange=()=>{const p=prod(fsim.peca.value),cm=S.products.filter(x=>x.cost>0);fsim.custo.value=fromCents(p?p.cost:(cm.length?Math.round(cm.reduce((a,x)=>a+x.cost,0)/cm.length):0));if(p)fsim.preco.value=fromCents(p.price);simular(fsim)};simular(fsim)}
+ m.querySelectorAll('[data-calc]').forEach(b=>b.onclick=()=>calcAperta(b.dataset.calc));
+ const ft=m.querySelector('#ftarefa');if(ft)ft.onsubmit=e=>{e.preventDefault();const t=ft.t.value.trim();if(!t)return;if(S.tasks.length>=300)return toast('Limite de 300 tarefas.');upsert('tasks',{id:uid(),text:t.slice(0,180),done:false,date:today()});filtro.tar='pend';render();setTimeout(()=>$('#ftarefa input')?.focus(),0)};
+ m.querySelectorAll('[data-tar-ok]').forEach(b=>b.onclick=()=>{const t=S.tasks.find(x=>x.id===b.dataset.tarOk);if(t){upsert('tasks',{...t,done:!t.done});render()}});
+ m.querySelectorAll('[data-tar-del]').forEach(b=>b.onclick=()=>{const t=S.tasks.find(x=>x.id===b.dataset.tarDel);if(t&&confirm('Excluir a tarefa "'+t.text+'"?')){remove('tasks',t.id);render()}});
+ m.querySelectorAll('[data-proj-ok]').forEach(b=>b.onclick=()=>{const x=S.project.find(y=>y.id===b.dataset.projOk);if(x){upsert('project',{...x,done:!x.done});render()}});
+ const bi=m.querySelector('#buscaIn');if(bi)bi.oninput=()=>{filtro.busca=bi.value;const r=$('#buscaRes');r.innerHTML=htmlBusca();bindMain(r)};
+ const imp=m.querySelector('#impArq');if(imp)imp.onchange=()=>{const f=imp.files?.[0];imp.value='';importarArquivo(f)};
+}
 
 /* ---------- ligações ---------- */
 function bindMain(m){
@@ -380,15 +722,15 @@ function bindMain(m){
  m.querySelectorAll('[data-seg-orc]').forEach(b=>b.onclick=()=>{filtro.orc=b.dataset.segOrc;render()});
  const fe=m.querySelector('[data-filtro=estoque]');if(fe)fe.oninput=()=>{filtro.estoque=fe.value;const pos=fe.selectionStart;render();const n=$('[data-filtro=estoque]');n.focus();n.setSelectionRange(pos,pos)};
  const ff=m.querySelector('[data-filtro=fin]');if(ff)ff.onchange=()=>{filtro.fin=ff.value;render()};
- bindPw(m);
+ bindPw(m);bindMods(m);
  const fs=m.querySelector('#fsenha');if(fs)fs.onsubmit=async e=>{e.preventDefault();const a=$('#ns1').value,b=$('#ns2').value;if(a.length<6)return toast('A senha precisa de pelo menos 6 caracteres.');if(a!==b)return toast('As senhas não são iguais.');
   try{toast('Trocando a senha…');const salt=crypto.getRandomValues(new Uint8Array(16));const k=await deriveKey(a,salt,ITER);const cofre={v:1,salt:b64(salt),iter:ITER,user:COFRE.user,box:await enc(k,{token:SESS.token})};
    await putCofre(cofre);KEY=k;COFRE=cofre;await cacheLocal();if(ls.get(LS.sess))ls.set(LS.sess,{token:SESS.token,key:await exportKey(k)});fs.reset();toast('Senha trocada. Use a nova senha nos outros aparelhos.')}catch{toast('Não consegui trocar a senha. Verifique a internet.')}};
  const ft=m.querySelector('#ftok');if(ft)ft.onsubmit=async e=>{e.preventDefault();const t=$('#ntok').value.trim();if(!/^(github_pat_|ghp_)/.test(t))return toast('Isso não parece uma chave do GitHub.');
   try{await gh(DATA_API,{},t);const cofre={...COFRE,box:await enc(KEY,{token:t})};await putCofre(cofre,t);SESS.token=t;COFRE=cofre;if(ls.get(LS.sess))ls.set(LS.sess,{token:t,key:await exportKey(KEY)});ft.reset();toast('Chave atualizada.')}catch{toast('Chave sem permissão. Confira os dois repositórios com Contents.')}};
 }
-function openDlg(title,body,onSave,onDelete,onOpen){
- dlg.innerHTML=`<form method="dialog" id="df"><div class="mh"><h2>${esc(title)}</h2><button type="button" class="btn small" data-close aria-label="Fechar">${svg('x',18)}</button></div><div class="mb">${body}<div class="err" id="derr" role="alert"></div></div><div class="mf">${onDelete?`<button type="button" class="btn danger" data-del>${svg('trash',16)} Excluir</button>`:''}<div class="right"><button type="button" class="btn" data-close>Cancelar</button><button class="btn main" type="submit">Salvar</button></div></div></form>`;
+function openDlg(title,body,onSave,onDelete,onOpen,saveLabel){
+ dlg.innerHTML=`<form method="dialog" id="df"><div class="mh"><h2>${esc(title)}</h2><button type="button" class="btn small" data-close aria-label="Fechar">${svg('x',18)}</button></div><div class="mb">${body}<div class="err" id="derr" role="alert"></div></div><div class="mf">${onDelete?`<button type="button" class="btn danger" data-del>${svg('trash',16)} Excluir</button>`:''}<div class="right"><button type="button" class="btn" data-close>Cancelar</button><button class="btn main" type="submit">${esc(saveLabel||'Salvar')}</button></div></div></form>`;
  const f=dlg.querySelector('#df');dlg.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>dlg.close());
  f.onsubmit=async e=>{e.preventDefault();const err=await onSave(f);if(err){dlg.querySelector('#derr').textContent=err;return}dlg.close();render()};
  const d=dlg.querySelector('[data-del]');if(d)d.onclick=()=>{if(onDelete()){dlg.close();render()}};

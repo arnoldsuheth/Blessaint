@@ -324,6 +324,58 @@ dialog .mb{padding-bottom:20px}
  .gnav{left:0!important;right:0!important;bottom:calc(71px + env(safe-area-inset-bottom,0px))!important;border-radius:0!important;justify-content:flex-end;padding:4px 14px!important;background:var(--dlg-fundo)!important;border:0!important;border-top:1px solid var(--line)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
  main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
 }
+
+/* ===== Versão única (12/12/2026): módulos trazidos da versão antiga ===== */
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+label.btn{cursor:pointer}label.btn:focus-within{outline:2px solid var(--ouro);outline-offset:2px}
+/* grade de módulos: todos os cartões com a mesma altura, ícone do mesmo tamanho e cor, título começando no mesmo ponto */
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+@media(min-width:900px){.mods{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.mod-tile{display:grid;grid-template-rows:auto 1fr;align-content:start;justify-items:start;gap:10px;min-height:112px;padding:14px;text-align:left;width:100%}
+.mod-tile b{font-size:14px;font-weight:700;line-height:1.25;min-height:2.5em}
+.mod-ic{color:var(--ouro);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(201,164,92,.12);box-shadow:inset 0 0 0 1px rgba(201,164,92,.3)}
+/* busca no topo (só no PC) e botões Buscar/Mais na faixa de baixo (só no celular) */
+.top-busca{display:none;width:44px;height:44px;border-radius:50%;place-items:center;border:1px solid var(--line2);background:var(--panel);color:var(--ouro2)}
+.top-busca:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+@media(min-width:900px){.top-busca{display:grid}.gnav .gx{display:none!important}}
+@media(max-width:899px){.tabs [data-tab=mais]{display:none}
+ .gnav .gx{width:auto!important;border-radius:999px!important;padding:0 12px;display:inline-flex!important;align-items:center;gap:6px;font:600 12px Montserrat,system-ui,sans-serif}
+ .gnav .gsep{margin-left:auto}}
+/* compras: cada item em 2 linhas (peça em cima; tamanho, quantidade, custo e remover embaixo) */
+.plines{display:grid;gap:8px}
+.pline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 44px;gap:6px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px}
+.pline .full{grid-column:1/-1}.pline [hidden]{display:none}
+.pline button{height:44px;color:var(--bad)}
+.pcap{display:grid;gap:3px;font-size:11px;color:var(--muted);font-weight:600;min-width:0}
+.pline>button{align-self:end}.pline .pcap input,.pline .pcap select{padding:12px 8px}
+/* gráfico do Patrimônio: barras douradas nos dois temas */
+.chart.patr i{background:rgba(201,164,92,.35)}.chart.patr div.cur i{background:var(--ouro)}
+/* Linho: botão ativo da faixa de navegação fica dourado (antes ficava igual aos outros) */
+html[data-tema=linho] .gnav button.on{background:linear-gradient(135deg,#f3e2b8,#c9a45c);color:#1a140b;border-color:#c9a45c}
+/* relatórios */
+.rel{display:grid;gap:12px}
+.rel-l{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:13px;align-items:baseline}
+.rel-l b{font-size:12px;color:var(--muted);font-weight:600;text-align:right}
+.rel-l .bar{grid-column:1/-1}.rel-l .bar i{background:linear-gradient(90deg,#8a6a2f,var(--ouro))}
+/* calculadora */
+.calc{max-width:420px;display:grid;gap:10px}
+.calc-op{min-height:18px;text-align:right;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.calc output{display:block;text-align:right;font:800 40px/1.1 Montserrat,system-ui,sans-serif;color:var(--ouro2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;padding:6px 4px}
+.calc-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.calc-k .btn{min-height:60px;font-size:22px;padding:0}.calc-k .btn.op{color:var(--ouro2)}
+/* tarefas e pendências */
+.tar-add{flex-wrap:nowrap;margin-bottom:12px}.tar-add input{flex:1;min-width:0}.tar-add .btn{flex:none}
+.tar b{white-space:normal;overflow:visible}
+.tar-ok{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line2);display:grid;place-items:center;color:var(--ouro2)}
+.tar.feita .tar-ok{background:rgba(201,164,92,.16);border-color:var(--ouro)}
+.tar.feita b{text-decoration:line-through;color:var(--muted)}
+.tar-del{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--muted)}
+.tar-txt{display:grid;gap:3px;text-align:left;min-height:44px;align-content:center}
+.sim{display:grid;gap:12px}
+.mf .right{flex-wrap:wrap}
+#buscaRes .item b{white-space:normal}
+/* janelas: as 2 colunas sempre com a mesma largura (o campo de data empurrava a coluna e quebrava o rótulo do lado) */
+dialog .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}dialog .grid2>*{min-width:0}dialog input[type=date]{min-width:0;max-width:100%}
 </style>
 <style id="trava-lateral">html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}</style><style id="regra-tela-fixa">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;overscroll-behavior-x:none}</style></head>
 <body>
