@@ -1565,7 +1565,7 @@
                         <img class="costas" src="img/boxlogo-lilas-costas.jpg" alt="Camiseta Logo lilás, costas">
                     </figure>
                     <h3>Oversized Logo Lilás</h3>
-                    <p class="preco"><em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">R$ 109,90</span><small class="preco-depois">depois R$ 129,90</small></p>
+                    <p class="preco">R$ 109,90</p>
                     <div class="status-linha"><div class="status st-esgotado"><i></i>Esgotado</div></div>
                     <span class="comprar desligado">ESGOTADO</span>
                 </article>
@@ -1577,7 +1577,7 @@
                         <img class="costas" src="img/boxlogo-preta-costas.jpg" alt="Camiseta Logo branca, costas">
                     </figure>
                     <h3>Oversized Logo Branca</h3>
-                    <p class="preco"><em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">R$ 109,90</span><small class="preco-depois">depois R$ 129,90</small></p>
+                    <p class="preco">R$ 109,90</p>
                     <div class="status-linha"><div class="status st-esgotado"><i></i>Esgotado</div></div>
                     <span class="comprar desligado">ESGOTADO</span>
                 </article>
@@ -1590,7 +1590,7 @@
                             alt="Camiseta Logo branca minimalista, costas">
                     </figure>
                     <h3>Oversized Logo Branca Minimalista</h3>
-                    <p class="preco"><em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">R$ 109,90</span><small class="preco-depois">depois R$ 129,90</small></p>
+                    <p class="preco">R$ 109,90</p>
                     <div class="status-linha"><div class="status st-esgotado"><i></i>Esgotado</div></div>
                     <span class="comprar desligado">ESGOTADO</span>
                 </article>
@@ -2332,24 +2332,47 @@
     @keyframes onda-celular{from{transform:scale(1);opacity:.8}to{transform:scale(1.05,1.8);opacity:0}}
     /* obrigado: ENVIAR ENDEREÇO NO WHATSAPP em 1 linha */
     .ob-whats{white-space:nowrap;padding-left:10px;padding-right:10px;letter-spacing:.5px;gap:8px}
+    /* VOLTAR e player a 8 px da borda da tela */
+    .bls-voltar{left:8px}
+    .player{right:8px}
+    .player-painel{right:8px}
   }
   @media (max-width:380px){
     /* capa: "BLESSAINT · DROP DIVINE" numa linha só (mesma fonte, espaço entre letras menor) */
     .capa-mini{letter-spacing:5px}
     /* VOLTAR e player afastados da moldura do logo */
-    .bls-voltar{left:4px;padding-left:4px;padding-right:4px;letter-spacing:0}
-    .player{right:3px;gap:8px}
-    .player-painel{right:3px}
+    /* VOLTAR e player: 8 px da borda da tela e pelo menos 8 px da moldura do logo (logo 7% menor só em telas estreitas) */
+    .bls-voltar{left:8px;padding-left:4px;padding-right:4px;letter-spacing:0}
+    .player{right:8px;gap:4px}
+    .player-painel{right:8px}
+    .logo img{width:196px}
   }
   /* PRÉ-VENDA: R$ 109,90 agora, depois R$ 129,90 (discreto, nas cores do site) */
   .pre-venda{font-style:normal;font-size:.72em;font-weight:700;letter-spacing:2px;color:#BDB8AC;margin-right:4px;vertical-align:1px}
   .preco-depois{display:block;font-size:11px;font-weight:400;letter-spacing:.5px;color:#BDB8AC;margin:2px 0 0}
   .preco-valor{white-space:nowrap}
   @media (min-width:701px){.v360-info .pre-venda{display:block;margin:2px 0 1px}}
-  .v360-info .preco-depois{font-size:8px;letter-spacing:.3px;margin-top:1px}
+  .v360-info .pre-venda{font-size:10px;letter-spacing:1.5px}
+  .v360-info .preco-depois{font-size:11px;letter-spacing:.3px;margin-top:1px}
   .v360-preco .preco-depois{font-size:13px;margin-top:4px}
   /* Contato: com 2 cartões, eles ficam juntos e centralizados */
   .canais{max-width:560px}
+  /* aviso de cookies some enquanto uma janela (produto ou SEU PEDIDO) estiver aberta */
+  html:has(.pg-fundo.aberto) #bls-analytics-consent,html:has(.v360-janela.aberta) #bls-analytics-consent{display:none!important}
+  /* obrigado: o tamanho vai numa linha própria, alinhado com o nome */
+  .ob .linha{align-items:baseline}
+  .ob .linha .ob-tam{display:block;line-height:1.6;opacity:.75;font-size:13px}
+  @media (max-width:700px){
+    /* janela do produto no celular: foto menor ao lado das miniaturas, para tamanhos e COMPRAR AGORA aparecerem sem rolar */
+    .v360-caixa{gap:14px;padding-bottom:16px}
+    .v360-galeria{flex:1 1 100%;display:flex;justify-content:center;align-items:flex-end;gap:10px}
+    .v360-grande{width:auto;height:min(calc(100vh - 530px),340px,calc((100vw - 140px) * 1.25));height:min(calc(100dvh - 530px),340px,calc((100vw - 140px) * 1.25));min-height:150px}
+    .v360-miniaturas{flex-direction:column;margin-top:0}
+    .v360-miniaturas img{width:48px}
+    .v360-detalhes .v360-preco{margin:0 0 8px}
+    .v360-detalhes p:not(.v360-preco){margin:4px 0 10px}
+    .v360-tamanhos{margin-bottom:12px}
+  }
 </style>
 <!-- /LOJA-BLS -->
 </body>
