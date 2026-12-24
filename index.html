@@ -2251,6 +2251,7 @@
             if (window.pagarBLS) return; window.pagarBLS = true;
             const HANDLE = 'blessaint', WHATS = '5527999998911', GRATIS = 250;
             const PLANILHA = 'https://script.google.com/macros/s/AKfycbyfUatQCAJ3q9PK5TKXJ7L59So5RMLmdkBOHNCqNHu9PpnOhHDe7HJKtPQ6A1H9OLAW/exec'; /* Vendas BLESSAINT (Google Sheets) */
+            const FUNCAO = 'https://mgqwzaizkllkqqqbbcna.supabase.co/functions/v1/bls-loja'; /* trava da pré-venda: conta as camisas pagas e diz o preço */
             const real = v => 'R$ ' + v.toFixed(2).replace('.', ',');
             const so = v => (v || '').replace(/\D/g, '').slice(0, 8);
             const fmt = v => { const d = so(v); return d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d; };
@@ -2269,7 +2270,29 @@
             const pedido = { nome: '', preco: 0, tam: '', qtd: 1 };
             /* ESTOQUE: estoque.json diz quantas há de cada tamanho. Se não abrir, a compra segue como antes. */
             let ESTOQUE = {};
-            const estoqueOk = fetch('/estoque.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(j => { ESTOQUE = j || {}; }).catch(() => { });
+            /* PRÉ-VENDA: vale para as 30 primeiras camisas pagas. O servidor diz o preço; se ele não responder, fica o que está na página. */
+            let VENDA = null, INICIAL = {};
+            const tempo = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+            function pintarPreco() {
+                if (!VENDA) return;
+                document.documentElement.classList.toggle('bls-preco-normal', !VENDA.pre);
+                const t = real(VENDA.preco / 100), n = real(VENDA.normal / 100), d = (VENDA.preco / 100).toFixed(2);
+                document.querySelectorAll('.preco-valor').forEach(e => { if (e.textContent !== t) e.textContent = t; });
+                document.querySelectorAll('.preco-depois s').forEach(e => { if (e.textContent !== n) e.textContent = n; });
+                document.querySelectorAll('a.comprar[data-preco], #v360-comprar[data-preco]').forEach(e => { if (e.dataset.preco !== d) e.dataset.preco = d; });
+            }
+            function usarVenda(v) {
+                if (!v || !(v.preco > 0)) return;
+                VENDA = v; const p = v.preco / 100;
+                if (pedido.nome) pedido.preco = p; sacola.forEach(i => { i.preco = p; }); guardar();
+                ESTOQUE = {}; Object.keys(INICIAL).forEach(n => { ESTOQUE[n] = {}; Object.keys(INICIAL[n]).forEach(t => { ESTOQUE[n][t] = Math.max(0, INICIAL[n][t] - (((v.vendidos || {})[n] || {})[t] || 0)); }); });
+                pintarPreco();
+            }
+            const estoqueOk = Promise.all([
+                fetch('/estoque.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(j => { INICIAL = j || {}; ESTOQUE = INICIAL; }).catch(() => { }),
+                fetch(FUNCAO, { signal: tempo(6000) }).then(r => r.ok ? r.json() : null).catch(() => null)
+            ]).then(r => usarVenda(r[1]));
+            let pintando = 0; new MutationObserver(() => { if (VENDA && !pintando) pintando = requestAnimationFrame(() => { pintando = 0; pintarPreco(); }); }).observe(document.body, { childList: true, subtree: true });
             /* SACOLA: camisas já escolhidas (ficam 7 dias no aparelho). A camisa aberta na janela é o "pedido". */
             const curto = n => n.replace(/^Oversized /i, '');
             let sacola = [];
@@ -2378,7 +2401,7 @@
                 e.preventDefault(); e.stopPropagation();
                 const nome = 'Oversized ' + base.replace(/^Oversized /i, '');
                 const tamOk = card.querySelector('.v360-tamanhos span.ok');
-                abrir(nome, preco, tamOk ? tamOk.textContent.trim() : '');
+                abrir(nome, VENDA ? VENDA.preco / 100 : preco, tamOk ? tamOk.textContent.trim() : '');
             }, false);
 
             $('pg-fundo').addEventListener('click', e => { if (e.target.id === 'pg-fundo' || e.target.closest('.pg-fechar')) fechar(); });
@@ -2413,14 +2436,34 @@
                 const tams = um ? lista[0].tam : lista.map(i => i.tam).join(' / '), unit = Math.round(sub / qtdTotal * 100) / 100;
                 if (frete) itens.push({ quantity: 1, price: Math.round(frete * 100), description: `Frete ${r.nome} (CEP ${fmt(cep)})` });
                 const nsu = 'BLS-' + Date.now().toString(36).toUpperCase();
-                try { fetch(PLANILHA, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ tipo: 'pedido', nsu, cliente: cliNome, tel: cliTel, peca, tam: tams, qtd: qtdTotal, preco: unit, frete, total: valor, cep: fmt(cep), regiao: r.nome }) }); } catch (e) { }
+                const avisarPlanilha = () => { try { fetch(PLANILHA, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ tipo: 'pedido', nsu, cliente: cliNome, tel: cliTel, peca, tam: tams, qtd: qtdTotal, preco: unit, frete, total: valor, cep: fmt(cep), regiao: r.nome }) }); } catch (e) { } };
                 const btn = $('pg-pagar'); btn.disabled = true; btn.firstChild.textContent = 'ABRINDO PAGAMENTO...';
                 try {
-                    const resp = await fetch('https://api.checkout.infinitepay.io/links', {
-                        method: 'POST', headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ handle: HANDLE, order_nsu: nsu, items: itens, redirect_url: location.origin + '/obrigado.html', webhook_url: PLANILHA, customer: { name: cliNome, phone_number: '+55' + cliTel } })
-                    });
-                    const dados = await resp.json();
+                    let dados = null, servidor = null;
+                    try {
+                        servidor = await fetch(FUNCAO + '/pagar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: tempo(15000), body: JSON.stringify({ nsu, itens: lista.map(i => ({ nome: curto(i.nome), tam: i.tam, qtd: i.qtd })), cep, nome: cliNome, tel: cliTel, total: Math.round(valor * 100) }) });
+                        dados = await servidor.json();
+                    } catch (e) { servidor = null; }
+                    if (servidor && servidor.status === 409) {   /* a pré-venda acabou ou o tamanho esgotou enquanto a página estava aberta */
+                        const antes = lista[0].preco; usarVenda(dados);
+                        if (dados.motivo === 'estoque') {
+                            sacola = sacola.map(i => curto(i.nome) === dados.nome && i.tam === dados.tam ? { ...i, qtd: Math.min(i.qtd, dados.resta) } : i).filter(i => i.qtd > 0);
+                            if (pedido.nome && curto(pedido.nome) === dados.nome && pedido.tam === dados.tam && tem(pedido.tam) < pedido.qtd) { pedido.qtd = Math.max(1, tem(pedido.tam)); $('pg-q').textContent = pedido.qtd; }
+                            guardar();
+                        }
+                        mostrarSacola(); verEstoque(); conta(); btn.disabled = false; btn.firstChild.textContent = 'PAGAR AGORA';
+                        avisar('venda', dados.motivo === 'estoque' ? (dados.resta ? 'Restam só ' + dados.resta + ' de ' + dados.nome + ' no tamanho ' + dados.tam + '. Ajustamos o pedido: confira e toque em pagar.' : dados.nome + ' no tamanho ' + dados.tam + ' acabou de esgotar. Escolha outro tamanho.')
+                            : !dados.pre && antes * 100 < dados.preco ? 'As camisas da pré-venda acabaram. O valor agora é ' + real(dados.preco / 100) + '. Confira o total e toque em pagar.' : 'O valor foi atualizado. Confira o total e toque em pagar.');
+                        return;
+                    }
+                    avisarPlanilha();
+                    if (!servidor || !servidor.ok || !dados || !dados.url) {   /* servidor fora do ar: caminho antigo, direto na InfinitePay */
+                        const resp = await fetch('https://api.checkout.infinitepay.io/links', {
+                            method: 'POST', headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ handle: HANDLE, order_nsu: nsu, items: itens, redirect_url: location.origin + '/obrigado.html', webhook_url: FUNCAO + '/aviso', customer: { name: cliNome, phone_number: '+55' + cliTel } })
+                        });
+                        dados = await resp.json();
+                    }
                     if (!dados.url) throw new Error(dados.message || 'sem link');
                     if (window.gtag) gtag('event', 'begin_checkout', { currency: 'BRL', value: valor });
                     if (window.fbq) fbq('track', 'InitiateCheckout', { content_name: peca, currency: 'BRL', value: valor, num_items: qtdTotal }, { eventID: nsu + '-ic' });
@@ -2635,6 +2678,8 @@
   .v360-grande,.v360-miniaturas img{aspect-ratio:1/1;object-fit:cover}
   @media (max-width:700px){.v360-galeria .v360-grande{height:min(calc(100dvh - 530px),300px,calc(100vw - 160px));min-height:150px;width:auto}.v360-galeria .v360-miniaturas{flex:0 0 52px}.v360-galeria .v360-miniaturas img{width:52px;height:52px}}
   .foto img{aspect-ratio:1/1;object-fit:cover}
+  /* acabou a pré-venda: fica só o preço normal */
+  html.bls-preco-normal .pre-venda,html.bls-preco-normal .preco-depois{display:none!important}
   .preco-depois s{opacity:.85}
   .produto.escolhida{outline:2px solid #F2EDE0;outline-offset:4px;border-radius:14px}
   .pre-venda{font-style:normal;font-size:.72em;font-weight:700;letter-spacing:2px;color:#BDB8AC;margin-right:4px;vertical-align:1px}

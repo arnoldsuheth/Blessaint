@@ -134,7 +134,10 @@ async function entrar(fazerPull=true){
  S=merge(S,local);
  if(fazerPull){setSync('busy');try{const r=await pull();S=merge(S,r.state||emptyState());setSync('ok')}catch(e){setSync('off');if(e.status===401||e.status===403)toast('A chave do GitHub venceu. Vá em Ajustes → Trocar chave.')}}
  if(!S){app.innerHTML='<div class="lock"><div class="lock-box"><h2>Sem conexão</h2><p class="sub">Não consegui carregar os dados e não há cópia neste aparelho. Conecte à internet e tente de novo.</p><button class="btn main full" onclick="location.reload()">Tentar de novo</button></div></div>';return}
- await cacheLocal();shell();render()}
+ await cacheLocal();shell();render();if(fazerPull&&syncState==='ok')virarPreVenda()}
+/* 24/12/2026 (Arnold): quando as 30 camisas da pré-venda são vendidas no site, o preço das peças daqui também vira o normal */
+async function virarPreVenda(){try{const r=await fetch('https://mgqwzaizkllkqqqbbcna.supabase.co/functions/v1/bls-loja',{cache:'no-store'});if(!r.ok)return;const v=await r.json();if(v.pre!==false||!(v.preco>0))return;
+ const c=cfgDrop(),lista=S.products.filter(p=>p.price===c.presale&&p.price<v.preco);if(!lista.length)return;lista.forEach(p=>upsert('products',{...p,price:v.preco}));render();toast('Pré-venda encerrada: preço das camisas agora é '+money(v.preco)+'.')}catch{}}
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(rotaOk(t)&&t!==tab){tab=t;render();scrollTo(0,0)}});
 function sair(){ls.del(LS.sess);ls.del(LS.cache);location.reload()}
 
