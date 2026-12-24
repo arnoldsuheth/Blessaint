@@ -2187,6 +2187,22 @@
         .pg-soma { margin: 18px 0 6px; padding-top: 14px; border-top: 1px solid rgba(242,237,224,.15); font-size: 14px; line-height: 1.9; }
         .pg-soma div { display: flex; justify-content: space-between; }
         .pg-soma .total { font-size: 18px; font-weight: 800; color: #C9A45C; }
+        /* SACOLA: várias camisas num pedido só */
+        [hidden].pg-bloco, .bls-sacola[hidden] { display: none !important; }
+        .pg-mais { display: block; width: 100%; box-sizing: border-box; min-height: 44px; margin-top: 16px; border-radius: 10px; border: 1px dashed rgba(242,237,224,.45); background: transparent; color: #F2EDE0; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; cursor: pointer; }
+        .pg-lista { margin-top: 16px; }
+        .pg-item { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid rgba(242,237,224,.15); font-size: 14px; }
+        .pg-item span { flex: 1; min-width: 0; line-height: 1.35; text-align: left; }
+        .pg-item small { display: block; font-size: 12px; opacity: .65; }
+        .pg-item b { white-space: nowrap; font-weight: 700; }
+        .pg-item button { flex: 0 0 44px; height: 44px; margin-right: -12px; border: 0; background: none; color: #F2EDE0; font-size: 22px; line-height: 1; cursor: pointer; opacity: .7; }
+        .pg-soma .falta { display: block; font-size: 12px; color: #C9A45C; line-height: 1.5; }
+        .bls-sacola { position: fixed; right: 18px; bottom: 18px; z-index: 900; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 0; background: #F2EDE0; color: #111; font: 800 12px/1 'Montserrat', Arial, sans-serif; letter-spacing: 1.5px; cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+        .bls-sacola svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+        .bls-sacola.pulou { animation: bls-pulo .5s; }
+        @keyframes bls-pulo { 40% { transform: scale(1.12); } }
+        @media (max-width: 700px) { html:has(#bls-analytics-consent) .bls-sacola { bottom: 260px; } }
+        @media (prefers-reduced-motion: reduce) { .bls-sacola.pulou { animation: none; } }
         .pg-aviso { min-height: 18px; font-size: 13px; color: #e8a0a0; margin: 6px 0; }
         /* PAGAR AGORA = clone do botao COMPRAR da colecao */
         .pg-pagar.comprar { width: 100%; box-sizing: border-box; margin-top: 8px; background: transparent; font-family: inherit; font-size: 12px; cursor: pointer; }
@@ -2207,11 +2223,15 @@
         <div class="pg-caixa">
             <button class="pg-fechar" type="button" aria-label="Fechar">&times;</button>
             <h4>SEU PEDIDO</h4>
+            <div class="pg-bloco" id="pg-atual">
             <p class="pg-nome" id="pg-nome"></p>
             <span class="pg-rotulo">TAMANHO</span>
             <div class="pg-tams" id="pg-tams"><button type="button">P</button><button type="button">M</button><button type="button">G</button><button type="button">GG</button></div>
             <span class="pg-rotulo">QUANTIDADE</span>
             <div class="pg-qtd"><button type="button" data-q="-1" aria-label="Menos">&minus;</button><b id="pg-q">1</b><button type="button" data-q="1" aria-label="Mais">+</button></div>
+            </div>
+            <div class="pg-bloco pg-lista" id="pg-lista" hidden></div>
+            <button class="pg-mais" id="pg-mais" type="button">+ ADICIONAR OUTRA CAMISA</button>
             <label class="pg-rotulo" for="pg-cep">CEP DE ENTREGA</label>
             <input class="pg-cep" id="pg-cep" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="postal-code">
             <label class="pg-rotulo" for="pg-cli">SEU NOME</label>
@@ -2225,6 +2245,7 @@
             <a class="pg-whats" id="pg-whats" href="#" target="_blank" rel="noopener">PREFIRO FALAR NO WHATSAPP</a>
         </div>
     </div>
+    <button class="bls-sacola" id="bls-sacola" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg><span id="bls-sacola-txt">SACOLA</span></button>
     <script id="pagar-bls">
         (function () {
             if (window.pagarBLS) return; window.pagarBLS = true;
@@ -2249,7 +2270,28 @@
             /* ESTOQUE: estoque.json diz quantas há de cada tamanho. Se não abrir, a compra segue como antes. */
             let ESTOQUE = {};
             const estoqueOk = fetch('/estoque.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(j => { ESTOQUE = j || {}; }).catch(() => { });
-            const tem = t => { const g = ESTOQUE[pedido.nome.replace(/^Oversized /i, '')]; return g ? Math.max(0, +g[t] || 0) : 10; };
+            /* SACOLA: camisas já escolhidas (ficam 7 dias no aparelho). A camisa aberta na janela é o "pedido". */
+            const curto = n => n.replace(/^Oversized /i, '');
+            let sacola = [];
+            try { const g = JSON.parse(localStorage.getItem('bls-sacola') || 'null'); if (g && Date.now() - g.em < 6048e5 && Array.isArray(g.itens)) sacola = g.itens.filter(i => i && typeof i.nome === 'string' && i.preco > 0 && i.qtd > 0 && /^(P|M|G|GG)$/.test(i.tam)); } catch (e) { }
+            const guardar = () => { try { sacola.length ? localStorage.setItem('bls-sacola', JSON.stringify({ em: Date.now(), itens: sacola })) : localStorage.removeItem('bls-sacola'); } catch (e) { } };
+            const doEstoque = (nome, t) => { const g = ESTOQUE[curto(nome)]; return g ? Math.max(0, +g[t] || 0) : 10; };
+            const naSacola = (nome, t) => sacola.reduce((s, i) => s + (i.nome === nome && i.tam === t ? i.qtd : 0), 0);
+            const tem = t => Math.max(0, doEstoque(pedido.nome, t) - naSacola(pedido.nome, t));
+            const juntar = (lista, i) => { const x = lista.find(y => y.nome === i.nome && y.tam === i.tam); if (x) x.qtd += i.qtd; else lista.push({ nome: i.nome, preco: i.preco, tam: i.tam, qtd: i.qtd }); return lista; };
+            const linhas = () => { const l = sacola.map(i => ({ ...i })); return pedido.nome ? juntar(l, pedido) : l; };
+            function mostrarSacola() {
+                const n = sacola.reduce((s, i) => s + i.qtd, 0), b = $('bls-sacola'), c = $('pg-lista');
+                b.hidden = !n; $('bls-sacola-txt').textContent = 'SACOLA · ' + n; b.setAttribute('aria-label', 'Abrir a sacola, ' + n + (n === 1 ? ' camisa' : ' camisas'));
+                c.hidden = !n; c.textContent = '';
+                if (n) { const t = document.createElement('span'); t.className = 'pg-rotulo'; t.textContent = pedido.nome ? 'JÁ NA SACOLA' : 'NA SACOLA'; c.append(t); }
+                sacola.forEach((i, k) => {
+                    const l = document.createElement('div'), s = document.createElement('span'), m = document.createElement('small'), v = document.createElement('b'), x = document.createElement('button');
+                    l.className = 'pg-item'; s.textContent = curto(i.nome); m.textContent = 'Tam. ' + i.tam + ' · ' + i.qtd + 'x'; s.append(m); v.textContent = real(i.preco * i.qtd);
+                    x.type = 'button'; x.dataset.tira = k; x.setAttribute('aria-label', 'Tirar ' + curto(i.nome) + ' tamanho ' + i.tam); x.textContent = '×'; l.append(s, v, x); c.append(l);
+                });
+                $('pg-atual').hidden = !pedido.nome;
+            }
             function verEstoque() {
                 document.querySelectorAll('#pg-tams button').forEach(b => { const n = tem(b.textContent); b.disabled = !n; b.title = n ? '' : 'Esgotado'; });
                 if (pedido.tam && !tem(pedido.tam)) pedido.tam = '';
@@ -2270,21 +2312,24 @@
 
             function conta() {
                 const cep = so($('pg-cep').value), r = cep.length === 8 ? regiao(cep) : null;
-                const sub = pedido.preco * pedido.qtd;
+                const lista = linhas(), sub = lista.reduce((s, i) => s + i.preco * i.qtd, 0);
                 const frete = r ? (sub >= GRATIS ? 0 : r.valor) : null;
                 let h = `<div><span>Subtotal</span><span>${real(sub)}</span></div>`;
                 h += `<div><span>Frete${r ? ' (' + r.nome + ')' : ''}</span><span>${frete === null ? 'digite o CEP' : frete ? real(frete) : 'GRÁTIS'}</span></div>`;
                 if (frete !== null) h += `<div class="total"><span>Total</span><span>${real(sub + frete)}</span></div>`;
+                if (sub && sub < GRATIS) h += `<span class="falta">Faltam ${real(GRATIS - sub)} para o frete grátis.</span>`;
                 $('pg-soma').innerHTML = h;
                 const quem = ($('pg-cli') && $('pg-cli').value.trim()) ? ' Sou ' + $('pg-cli').value.trim() + '.' : '';
-                let msg = `Olá!${quem} Quero comprar a ${pedido.nome} (${real(pedido.preco)}).\nTamanho: ${pedido.tam || ''}\nQuantidade: ${pedido.qtd}`;
+                let msg = lista.length > 1
+                    ? `Olá!${quem} Quero comprar:\n` + lista.map(i => `- ${i.qtd}x ${curto(i.nome)}, tam. ${i.tam || '?'} (${real(i.preco * i.qtd)})`).join('\n')
+                    : lista.length ? `Olá!${quem} Quero comprar a ${lista[0].nome} (${real(lista[0].preco)}).\nTamanho: ${lista[0].tam || ''}\nQuantidade: ${lista[0].qtd}` : `Olá!${quem} Quero comprar uma camisa.`;
                 msg += r ? `\n\nCEP ${fmt(cep)} · Frete (${r.nome}): ${frete ? real(frete) : 'GRÁTIS'}\nTotal: ${real(sub + frete)}` : '\n\nMeu CEP é: ';
                 $('pg-whats').href = 'https://wa.me/' + WHATS + '?text=' + encodeURIComponent(msg);
                 revisarAviso();
-                return { cep, r, sub, frete };
+                return { cep, r, sub, frete, lista };
             }
             function abrir(nome, preco, tam) {
-                Object.assign(pedido, { nome, preco, tam: tam || '', qtd: 1 });
+                Object.assign(pedido, { nome, preco, tam: tam || '', qtd: 1 }); mostrarSacola(); $('pg-mais').textContent = '+ ADICIONAR OUTRA CAMISA';
                 $('pg-nome').textContent = nome; $('pg-q').textContent = '1'; avisar('', '');
                 document.querySelectorAll('#pg-tams button').forEach(b => b.classList.toggle('ok', b.textContent === pedido.tam));
                 $('pg-cep').value = fmt(ler());
@@ -2292,9 +2337,34 @@
                 $('pg-pagar').disabled = false; $('pg-pagar').firstChild.textContent = 'PAGAR AGORA';
                 verEstoque(); conta(); $('pg-fundo').classList.add('aberto');
                 estoqueOk.then(() => { verEstoque(); conta(); });
-                if (window.fbq) fbq('track', 'AddToCart', { content_name: nome, currency: 'BRL', value: preco });
+                if (nome && window.fbq) fbq('track', 'AddToCart', { content_name: nome, currency: 'BRL', value: preco });
             }
             const fechar = () => $('pg-fundo').classList.remove('aberto');
+            /* a sacola abre a mesma janela, só com a lista */
+            function abrirSacola() { abrir('', 0, ''); }
+            $('bls-sacola').addEventListener('click', abrirSacola);
+            $('pg-lista').addEventListener('click', e => {
+                const b = e.target.closest('[data-tira]'); if (!b) return;
+                sacola.splice(+b.dataset.tira, 1); guardar(); mostrarSacola();
+                if (!sacola.length && !pedido.nome) { fechar(); return; }
+                verEstoque(); conta();
+            });
+            $('pg-mais').addEventListener('click', () => {
+                if (pedido.nome) {
+                    if (!pedido.tam) { avisar('tam', 'Escolha o tamanho desta camisa primeiro.'); return; }
+                    juntar(sacola, pedido); guardar(); pedido.nome = ''; mostrarSacola();
+                    const b = $('bls-sacola'); b.classList.remove('pulou'); void b.offsetWidth; b.classList.add('pulou');
+                }
+                fechar();
+                const j = document.getElementById('v360-janela');
+                if (j && j.classList.contains('aberta')) setTimeout(() => document.getElementById('v360-fechar').click(), 350);
+            });
+            estoqueOk.then(() => {   /* se o estoque mudou, a sacola acompanha */
+                sacola = sacola.map(i => ({ ...i, qtd: Math.min(i.qtd, doEstoque(i.nome, i.tam)) })).filter(i => i.qtd > 0); guardar(); mostrarSacola();
+            });
+            /* voltou da tela de pagamento: o botão volta a funcionar */
+            window.addEventListener('pageshow', e => { if (!e.persisted) return; try { if (!localStorage.getItem('bls-sacola')) sacola = []; } catch (x) { } $('pg-pagar').disabled = false; $('pg-pagar').firstChild.textContent = 'PAGAR AGORA'; mostrarSacola(); if (!sacola.length && !pedido.nome) fechar(); else conta(); });
+            mostrarSacola();
 
             document.addEventListener('click', e => {
                 const a = e.target.closest('a.comprar, #v360-comprar'); if (!a || a.classList.contains('desligado')) return;
@@ -2328,17 +2398,22 @@
             $('pg-cep').addEventListener('input', e => { e.target.value = fmt(e.target.value); const c = so(e.target.value); if (c.length === 8) gravar(c); conta(); });
 
             $('pg-pagar').addEventListener('click', async () => {
-                const { cep, r, frete } = conta(), aviso = $('pg-aviso');
-                if (!pedido.tam) { avisar('tam', 'Escolha o tamanho.'); return; }
+                const { cep, r, sub, frete, lista } = conta();
+                if (!lista.length) { fechar(); return; }
+                if (pedido.nome && !pedido.tam) { avisar('tam', 'Escolha o tamanho.'); return; }
                 if (!r) { avisar('cep', 'Digite um CEP válido para calcular o frete.'); return; }
                 const cliNome = $('pg-cli').value.trim().replace(/\s+/g, ' '), cliTel = $('pg-tel').value.replace(/\D/g, '');
                 if (cliNome.length < 3) { avisar('nome', 'Digite seu nome.'); $('pg-cli').focus(); return; }
                 if (cliTel.length < 10) { avisar('tel', 'Digite seu WhatsApp com DDD.'); $('pg-tel').focus(); return; }
                 avisar('', '');
-                const itens = [{ quantity: pedido.qtd, price: Math.round(pedido.preco * 100), description: `${pedido.nome} - Tam. ${pedido.tam}` }];
+                const itens = lista.map(i => ({ quantity: i.qtd, price: Math.round(i.preco * 100), description: `${i.nome} - Tam. ${i.tam}` }));
+                /* resumo para a planilha: 1 linha por pedido, com todas as camisas */
+                const um = lista.length === 1, qtdTotal = lista.reduce((s, i) => s + i.qtd, 0), valor = Math.round((sub + frete) * 100) / 100;
+                const peca = um ? lista[0].nome : lista.map(i => `${i.qtd}x ${curto(i.nome)} (${i.tam})`).join(' + ');
+                const tams = um ? lista[0].tam : lista.map(i => i.tam).join(' / '), unit = Math.round(sub / qtdTotal * 100) / 100;
                 if (frete) itens.push({ quantity: 1, price: Math.round(frete * 100), description: `Frete ${r.nome} (CEP ${fmt(cep)})` });
                 const nsu = 'BLS-' + Date.now().toString(36).toUpperCase();
-                try { fetch(PLANILHA, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ tipo: 'pedido', nsu, cliente: cliNome, tel: cliTel, peca: pedido.nome, tam: pedido.tam, qtd: pedido.qtd, preco: pedido.preco, frete, total: pedido.preco * pedido.qtd + frete, cep: fmt(cep), regiao: r.nome }) }); } catch (e) { }
+                try { fetch(PLANILHA, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ tipo: 'pedido', nsu, cliente: cliNome, tel: cliTel, peca, tam: tams, qtd: qtdTotal, preco: unit, frete, total: valor, cep: fmt(cep), regiao: r.nome }) }); } catch (e) { }
                 const btn = $('pg-pagar'); btn.disabled = true; btn.firstChild.textContent = 'ABRINDO PAGAMENTO...';
                 try {
                     const resp = await fetch('https://api.checkout.infinitepay.io/links', {
@@ -2347,10 +2422,10 @@
                     });
                     const dados = await resp.json();
                     if (!dados.url) throw new Error(dados.message || 'sem link');
-                    if (window.gtag) gtag('event', 'begin_checkout', { currency: 'BRL', value: pedido.preco * pedido.qtd + frete });
-                    const valor = pedido.preco * pedido.qtd + frete;
-                    if (window.fbq) fbq('track', 'InitiateCheckout', { content_name: pedido.nome, currency: 'BRL', value: valor, num_items: pedido.qtd }, { eventID: nsu + '-ic' });
-                    try { sessionStorage.setItem('bls-ultimo-pedido', JSON.stringify({ nsu, valor, nome: pedido.nome, qtd: pedido.qtd, tam: pedido.tam, frete, cliente: cliNome.split(' ')[0] })); } catch (e) { }
+                    if (window.gtag) gtag('event', 'begin_checkout', { currency: 'BRL', value: valor });
+                    if (window.fbq) fbq('track', 'InitiateCheckout', { content_name: peca, currency: 'BRL', value: valor, num_items: qtdTotal }, { eventID: nsu + '-ic' });
+                    try { sessionStorage.setItem('bls-ultimo-pedido', JSON.stringify({ nsu, valor, nome: peca, qtd: qtdTotal, tam: tams, itens: lista, frete, cliente: cliNome.split(' ')[0] })); } catch (e) { }
+                    sacola = lista; pedido.nome = ''; guardar();   /* se voltar sem pagar, nada se perde */
                     location.href = dados.url;
                 } catch (err) {
                     btn.disabled = false; btn.firstChild.textContent = 'PAGAR AGORA';

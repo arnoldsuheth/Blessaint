@@ -1435,13 +1435,15 @@
             const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
             if (p && (!n || p.nsu === n)) {
                 if (p.cliente) document.getElementById('ob-titulo').innerHTML = 'Obrigado,<br>' + esc(p.cliente) + '<span>.</span>';
-                const it = [[esc(p.nome) + (p.tam || p.qtd > 1 ? '<small class="ob-tam">' + (p.tam ? 'Tam.&nbsp;' + esc(p.tam) : '') + (p.tam && p.qtd > 1 ? ' · ' : '') + (p.qtd > 1 ? p.qtd + 'x' : '') + '</small>' : ''), p.frete != null ? real(p.valor - p.frete) : '']];
+                const lista = Array.isArray(p.itens) && p.itens.length ? p.itens : [{ nome: p.nome, tam: p.tam, qtd: p.qtd, preco: p.frete != null && p.qtd ? (p.valor - p.frete) / p.qtd : null }];
+                const it = lista.map(i => [esc(i.nome) + (i.tam || i.qtd > 1 ? '<small class="ob-tam">' + (i.tam ? 'Tam.&nbsp;' + esc(i.tam) : '') + (i.tam && i.qtd > 1 ? ' · ' : '') + (i.qtd > 1 ? +i.qtd + 'x' : '') + '</small>' : ''), i.preco != null ? real(i.preco * i.qtd) : '']);
                 if (p.frete != null) it.push(['Frete', p.frete ? real(p.frete) : 'GRÁTIS']);
                 let h = it.map(x => '<div class="linha"><span>' + x[0] + '</span><span>' + x[1] + '</span></div>').join('');
                 h += '<div class="linha total"><span>Total</span><span>' + real(p.valor) + '</span></div>';
                 if (r && /^https:\/\//.test(r)) h += '<div class="linha"><a href="' + encodeURI(r) + '" target="_blank" rel="noopener" style="color:inherit;opacity:.75">Ver comprovante</a><span></span></div>';
                 document.getElementById('ob-itens').innerHTML = h; document.getElementById('ob-resumo').hidden = false;
             }
+            if (n && q.get('transaction_nsu')) try { localStorage.removeItem('bls-sacola'); } catch (e) { }   /* pago: esvazia a sacola */
             const valor = p && p.nsu === n ? p.valor : undefined;
             function registrar() {
                 if (!n || window.__blsCompra) return;
