@@ -1464,7 +1464,7 @@
             <form class="frete-bls" id="frete-bls" autocomplete="postal-code">
                 <label for="cep-bls">CALCULE O FRETE</label>
                 <div class="linha"><input id="cep-bls" inputmode="numeric" maxlength="9" placeholder="Seu CEP" aria-label="Seu CEP"><button type="submit">OK</button></div>
-                <small id="cep-bls-info">Digite seu CEP: o frete já entra no total quando você tocar em COMPRAR. Grátis acima de R$ 299.</small>
+                <small id="cep-bls-info">Digite seu CEP: o frete já entra no total quando você tocar em COMPRAR. Grátis acima de R$ 250.</small>
             </form>
             <div class="vitrine">
 
@@ -1705,10 +1705,10 @@
     <div class="player-painel" id="player-painel"><div id="player-spotify"></div></div>
 
     <script>
-        /* FRETE PELO CEP: tabela por região, grátis acima de R$ 299. O valor entra na mensagem do botão COMPRAR. */
+        /* FRETE PELO CEP: tabela por região, grátis acima de R$ 250. O valor entra na mensagem do botão COMPRAR. */
         if (!window.freteBLS) {
             window.freteBLS = true;
-            const GRATIS = 299;
+            const GRATIS = 250;
             const real = v => 'R$ ' + v.toFixed(2).replace('.', ',');
             const so = v => (v || '').replace(/\D/g, '').slice(0, 8);
             const fmt = v => { const d = so(v); return d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d; };
@@ -2063,7 +2063,7 @@
     <script id="pagar-bls">
         (function () {
             if (window.pagarBLS) return; window.pagarBLS = true;
-            const HANDLE = 'blessaint', WHATS = '5527999998911', GRATIS = 299;
+            const HANDLE = 'blessaint', WHATS = '5527999998911', GRATIS = 250;
             const PLANILHA = 'https://script.google.com/macros/s/AKfycbyfUatQCAJ3q9PK5TKXJ7L59So5RMLmdkBOHNCqNHu9PpnOhHDe7HJKtPQ6A1H9OLAW/exec'; /* Vendas BLESSAINT (Google Sheets) */
             const real = v => 'R$ ' + v.toFixed(2).replace('.', ',');
             const so = v => (v || '').replace(/\D/g, '').slice(0, 8);

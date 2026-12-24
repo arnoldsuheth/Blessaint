@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0,maximum-scale=1">
     <title>Pedido recebido · BLESSAINT</title>
-    <meta name="description" content="Frete por CEP para todo o Brasil, frete grátis acima de R$ 299, trocas e devoluções e privacidade da BLESSAINT.">
+    <meta name="description" content="Frete por CEP para todo o Brasil, frete grátis acima de R$ 250, trocas e devoluções e privacidade da BLESSAINT.">
 
     <!-- Ícone da aba do navegador (a cruz da marca) -->
     <link rel="icon" href="img/cruz-branca.png">
@@ -1480,10 +1480,10 @@
     <div class="player-painel" id="player-painel"><div id="player-spotify"></div></div>
 
     <script>
-        /* FRETE PELO CEP: tabela por região, grátis acima de R$ 299. O valor entra na mensagem do botão COMPRAR. */
+        /* FRETE PELO CEP: tabela por região, grátis acima de R$ 250. O valor entra na mensagem do botão COMPRAR. */
         if (!window.freteBLS) {
             window.freteBLS = true;
-            const GRATIS = 299;
+            const GRATIS = 250;
             const real = v => 'R$ ' + v.toFixed(2).replace('.', ',');
             const so = v => (v || '').replace(/\D/g, '').slice(0, 8);
             const fmt = v => { const d = so(v); return d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d; };

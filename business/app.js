@@ -385,7 +385,7 @@ function vAjustes(){return `<h1 class="page">Ajustes</h1><p class="lead">Conta c
 const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const pctTxt=n=>(Math.round(n*10)/10).toLocaleString('pt-BR')+'%';
 const numBR=v=>{const t=String(v??'').trim();if(/^\d+\.\d{1,2}$/.test(t))return Number(t)||0;return Number(t.replace(/\./g,'').replace(',','.'))||0};
-const DROP_PADRAO={id:'drop',nome:'DROP DIVINE',presale:10990,normal:12990,meta:0,metaNome:'Entrada do fornecedor'};
+const DROP_PADRAO={id:'drop',nome:'DROP DIVINE',presale:8990,normal:10990,meta:0,metaNome:'Entrada do fornecedor'};
 const cfgDrop=()=>({...DROP_PADRAO,...(S.settings.find(x=>x.id==='drop')||{})});
 const forn=id=>S.suppliers.find(x=>x.id===id);
 const fornNome=id=>forn(id)?.name||'Sem fornecedor';
