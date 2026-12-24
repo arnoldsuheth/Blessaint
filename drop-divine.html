@@ -6,6 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0,maximum-scale=1">
     <title>DROP DIVINE · BLESSAINT</title>
     <meta name="description" content="DROP DIVINE: as camisetas oversized da BLESSAINT, streetwear gospel brasileiro.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="BLESSAINT · Drop Divine">
+    <meta property="og:description" content="DROP DIVINE: as camisetas oversized da BLESSAINT, streetwear gospel brasileiro.">
+    <meta property="og:image" content="https://www.blessaint.com.br/img/og/loja.jpg">
+    <meta name="twitter:card" content="summary_large_image">
 
     <!-- Ícone da aba do navegador (a cruz da marca) -->
     <link rel="icon" href="img/cruz-branca.png">
@@ -1454,108 +1459,117 @@
             <img class="enfeite devagar" src="img/enfeites/anjo-arco.png" alt="" style="width: 170px; right: 3%; top: 0;">
             <img class="enfeite rapido" src="img/enfeites/anjo-voando.png" alt="" style="width: 200px; left: 2%; top: 10px;">
             <h2>AS PEÇAS</h2>
-            <p class="dica"><span class="no-mouse">Passe o mouse na peça para ver as costas</span><span class="no-toque">Toque na peça para ver as costas</span></p>
+            <p class="dica"><span class="no-mouse">Passe o mouse na peça para ver o outro lado</span><span class="no-toque">Toque na peça para ver o outro lado</span></p>
 
             <form class="frete-bls" id="frete-bls" autocomplete="postal-code">
                 <label for="cep-bls">CALCULE O FRETE</label>
                 <div class="linha"><input id="cep-bls" inputmode="numeric" maxlength="9" placeholder="Seu CEP" aria-label="Seu CEP"><button type="submit">OK</button></div>
-                <small id="cep-bls-info">Digite seu CEP: o frete já entra no total quando você tocar em COMPRAR. Grátis acima de R$ 299.</small>
+                <small id="cep-bls-info">Digite seu CEP: o frete já entra no total quando você tocar em COMPRAR. Grátis acima de R$ 299.</small>
             </form>
             <div class="vitrine">
 
-                <!-- FREEDOM CREME -->
-                <article class="produto lancamento">
-                    <div class="chamas"></div>
-                    <span class="selo">LANÇAMENTO</span>
-                    <figure class="foto">
-                        <img src="img/freedom-creme-frente.jpg" alt="Camiseta Freedom creme, frente">
-                        <img class="costas" src="img/freedom-creme-costas.jpg" alt="Camiseta Freedom creme, costas">
-                    </figure>
-                    <h3>Oversized Freedom Creme</h3>
-                    <p class="preco"><em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">R$ 109,90</span><small class="preco-depois">depois R$ 129,90</small></p>
-                    <div class="status-linha"><div class="status st-lancamento"><i></i>Lançamento</div><div class="status st-disponivel"><i></i>Disponível</div></div>
-                    <a class="comprar" href="https://wa.me/5527999998911?text=Ol%C3%A1%21%20Tenho%20interesse%20na%20Oversized%20Freedom%20Creme." target="_blank"><span>COMPRAR</span><svg class="carrinho" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg></a>
-                </article>
-
-                <!-- FREEDOM LILÁS -->
-                <article class="produto lancamento">
-                    <div class="chamas"></div>
-                    <span class="selo">LANÇAMENTO</span>
-                    <figure class="foto">
-                        <img src="img/freedom-lilas-frente.jpg" alt="Camiseta Freedom lilás, frente">
-                        <img class="costas" src="img/freedom-lilas-costas.jpg" alt="Camiseta Freedom lilás, costas">
-                    </figure>
-                    <h3>Oversized Freedom Lilás</h3>
-                    <p class="preco"><em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">R$ 109,90</span><small class="preco-depois">depois R$ 129,90</small></p>
-                    <div class="status-linha"><div class="status st-lancamento"><i></i>Lançamento</div><div class="status st-disponivel"><i></i>Disponível</div></div>
-                    <a class="comprar" href="https://wa.me/5527999998911?text=Ol%C3%A1%21%20Tenho%20interesse%20na%20Oversized%20Freedom%20Lil%C3%A1s." target="_blank"><span>COMPRAR</span><svg class="carrinho" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg></a>
-                </article>
-
                 <!-- FREEDOM PRETA -->
-                <article class="produto lancamento">
+                <article class="produto lancamento" id="peca-freedom">
                     <div class="chamas"></div>
                     <span class="selo">LANÇAMENTO</span>
                     <figure class="foto">
-                        <img src="img/freedom-preta-frente.jpg" alt="Camiseta Freedom preta, frente">
-                        <img class="costas" src="img/freedom-preta-costas.jpg" alt="Camiseta Freedom preta, costas">
+                        <img src="img/street-freedom-preta-costas.jpg" alt="Camiseta Freedom Preta, costas">
+                        <img class="costas" src="img/street-freedom-preta-frente.jpg" alt="Camiseta Freedom Preta, frente">
                     </figure>
                     <h3>Oversized Freedom Preta</h3>
-                    <p class="preco"><em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">R$ 109,90</span><small class="preco-depois">depois R$ 129,90</small></p>
+                    <p class="preco"><em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">R$ 89,90</span><small class="preco-depois">de <s>R$ 109,90</s></small></p>
                     <div class="status-linha"><div class="status st-lancamento"><i></i>Lançamento</div><div class="status st-disponivel"><i></i>Disponível</div></div>
-                    <a class="comprar" href="https://wa.me/5527999998911?text=Ol%C3%A1%21%20Tenho%20interesse%20na%20Oversized%20Freedom%20Preta." target="_blank"><span>COMPRAR</span><svg class="carrinho" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg></a>
+                    <a class="comprar" href="https://wa.me/5527999998911?text=Ol%C3%A1%21%20Tenho%20interesse%20na%20Oversized%20Freedom%20Preta." target="_blank" data-nome="Freedom Preta" data-preco="89.90"><span>COMPRAR</span><svg class="carrinho" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg></a>
                 </article>
 
-                <!-- MULTIPLICAÇÃO -->
-                <article class="produto">
+                <!-- FREEDOM BEGE ESCURO -->
+                <article class="produto lancamento" id="peca-freedom-bege">
+                    <div class="chamas"></div>
+                    <span class="selo">LANÇAMENTO</span>
                     <figure class="foto">
-                        <img src="img/multiplicacao-preta-frente.jpg" alt="Camiseta Multiplicação preta, frente">
-                        <img class="costas" src="img/multiplicacao-preta-costas.jpg"
-                            alt="Camiseta Multiplicação preta, costas">
+                        <img src="img/street-freedom-bege-costas.jpg" alt="Camiseta Freedom Bege Escuro, costas">
+                        <img class="costas" src="img/street-freedom-bege-frente.jpg" alt="Camiseta Freedom Bege Escuro, frente">
                     </figure>
-                    <h3>Oversized Multiplicação</h3>
-                    <p class="preco"><em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">R$ 109,90</span><small class="preco-depois">depois R$ 129,90</small></p>
-                    <div class="status-linha"><div class="status st-disponivel"><i></i>Disponível</div></div>
-                    <a class="comprar" href="https://wa.me/5527999998911?text=Ol%C3%A1%21%20Tenho%20interesse%20na%20Oversized%20Multiplica%C3%A7%C3%A3o." target="_blank"><span>COMPRAR</span><svg class="carrinho" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg></a>
+                    <h3>Oversized Freedom Bege Escuro</h3>
+                    <p class="preco"><em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">R$ 89,90</span><small class="preco-depois">de <s>R$ 109,90</s></small></p>
+                    <div class="status-linha"><div class="status st-lancamento"><i></i>Lançamento</div><div class="status st-disponivel"><i></i>Disponível</div></div>
+                    <a class="comprar" href="https://wa.me/5527999998911?text=Ol%C3%A1%21%20Tenho%20interesse%20na%20Oversized%20Freedom%20Bege%20Escuro." target="_blank" data-nome="Freedom Bege Escuro" data-preco="89.90"><span>COMPRAR</span><svg class="carrinho" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg></a>
                 </article>
 
-                <!-- VOCÊ NÃO É TODO MUNDO -->
-                <article class="produto">
+                <!-- FREEDOM BRANCA -->
+                <article class="produto lancamento" id="peca-freedom-branca">
+                    <div class="chamas"></div>
+                    <span class="selo">LANÇAMENTO</span>
                     <figure class="foto">
-                        <img src="img/voce-nao-e-todo-mundo-creme-frente.jpg"
-                            alt="Camiseta Você Não É Todo Mundo creme, frente">
-                        <img class="costas" src="img/voce-nao-e-todo-mundo-creme-costas.jpg"
-                            alt="Camiseta Você Não É Todo Mundo creme, costas">
+                        <img src="img/street-freedom-branca-costas.jpg" alt="Camiseta Freedom Branca, costas">
+                        <img class="costas" src="img/street-freedom-branca-frente.jpg" alt="Camiseta Freedom Branca, frente">
                     </figure>
-                    <h3>Oversized Você Não É Todo Mundo</h3>
-                    <p class="preco"><em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">R$ 109,90</span><small class="preco-depois">depois R$ 129,90</small></p>
-                    <div class="status-linha"><div class="status st-disponivel"><i></i>Disponível</div></div>
-                    <a class="comprar" href="https://wa.me/5527999998911?text=Ol%C3%A1%21%20Tenho%20interesse%20na%20Oversized%20Voc%C3%AA%20N%C3%A3o%20%C3%89%20Todo%20Mundo." target="_blank"><span>COMPRAR</span><svg class="carrinho" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg></a>
+                    <h3>Oversized Freedom Branca</h3>
+                    <p class="preco"><em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">R$ 89,90</span><small class="preco-depois">de <s>R$ 109,90</s></small></p>
+                    <div class="status-linha"><div class="status st-lancamento"><i></i>Lançamento</div><div class="status st-disponivel"><i></i>Disponível</div></div>
+                    <a class="comprar" href="https://wa.me/5527999998911?text=Ol%C3%A1%21%20Tenho%20interesse%20na%20Oversized%20Freedom%20Branca." target="_blank" data-nome="Freedom Branca" data-preco="89.90"><span>COMPRAR</span><svg class="carrinho" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg></a>
+                </article>
+
+                <!-- FREEDOM OFF WHITE -->
+                <article class="produto lancamento" id="peca-freedom-offwhite">
+                    <div class="chamas"></div>
+                    <span class="selo">LANÇAMENTO</span>
+                    <figure class="foto">
+                        <img src="img/street-freedom-offwhite-costas.jpg" alt="Camiseta Freedom Off White, costas">
+                        <img class="costas" src="img/street-freedom-offwhite-frente.jpg" alt="Camiseta Freedom Off White, frente">
+                    </figure>
+                    <h3>Oversized Freedom Off White</h3>
+                    <p class="preco"><em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">R$ 89,90</span><small class="preco-depois">de <s>R$ 109,90</s></small></p>
+                    <div class="status-linha"><div class="status st-lancamento"><i></i>Lançamento</div><div class="status st-disponivel"><i></i>Disponível</div></div>
+                    <a class="comprar" href="https://wa.me/5527999998911?text=Ol%C3%A1%21%20Tenho%20interesse%20na%20Oversized%20Freedom%20Off%20White." target="_blank" data-nome="Freedom Off White" data-preco="89.90"><span>COMPRAR</span><svg class="carrinho" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg></a>
                 </article>
 
                 <!-- ANOTHER IN THE FIRE -->
-                <article class="produto">
+                <article class="produto" id="peca-another">
                     <figure class="foto">
-                        <img src="img/another-in-the-fire-preta-frente.jpg"
-                            alt="Camiseta Another in the Fire preta, frente">
-                        <img class="costas" src="img/another-in-the-fire-preta-costas.jpg"
-                            alt="Camiseta Another in the Fire preta, costas">
+                        <img src="img/street-another-in-the-fire-preta-frente.jpg" alt="Camiseta Another in the Fire, frente">
+                        <img class="costas" src="img/street-another-in-the-fire-preta-costas.jpg" alt="Camiseta Another in the Fire, costas">
                     </figure>
                     <h3>Oversized Another in the Fire</h3>
-                    <p class="preco"><em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">R$ 109,90</span><small class="preco-depois">depois R$ 129,90</small></p>
+                    <p class="preco"><em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">R$ 89,90</span><small class="preco-depois">de <s>R$ 109,90</s></small></p>
                     <div class="status-linha"><div class="status st-disponivel"><i></i>Disponível</div></div>
-                    <a class="comprar" href="https://wa.me/5527999998911?text=Ol%C3%A1%21%20Tenho%20interesse%20na%20Oversized%20Another%20in%20the%20Fire." target="_blank"><span>COMPRAR</span><svg class="carrinho" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg></a>
+                    <a class="comprar" href="https://wa.me/5527999998911?text=Ol%C3%A1%21%20Tenho%20interesse%20na%20Oversized%20Another%20in%20the%20Fire." target="_blank" data-nome="Another in the Fire" data-preco="89.90"><span>COMPRAR</span><svg class="carrinho" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg></a>
+                </article>
+
+                <!-- VOCÊ NÃO É TODO MUNDO -->
+                <article class="produto" id="peca-todomundo">
+                    <figure class="foto">
+                        <img src="img/street-voce-nao-e-todo-mundo-offwhite-costas.jpg" alt="Camiseta Você Não É Todo Mundo, costas">
+                        <img class="costas" src="img/street-voce-nao-e-todo-mundo-offwhite-frente.jpg" alt="Camiseta Você Não É Todo Mundo, frente">
+                    </figure>
+                    <h3>Oversized Você Não É Todo Mundo</h3>
+                    <p class="preco"><em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">R$ 89,90</span><small class="preco-depois">de <s>R$ 109,90</s></small></p>
+                    <div class="status-linha"><div class="status st-disponivel"><i></i>Disponível</div></div>
+                    <a class="comprar" href="https://wa.me/5527999998911?text=Ol%C3%A1%21%20Tenho%20interesse%20na%20Oversized%20Voc%C3%AA%20N%C3%A3o%20%C3%89%20Todo%20Mundo." target="_blank" data-nome="Você Não É Todo Mundo" data-preco="89.90"><span>COMPRAR</span><svg class="carrinho" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg></a>
                 </article>
 
                 <!-- NUVENS -->
-                <article class="produto">
+                <article class="produto" id="peca-nuvens">
                     <figure class="foto">
-                        <img src="img/nuvens-creme-frente.jpg" alt="Camiseta Nuvens creme, frente">
-                        <img class="costas" src="img/nuvens-creme-costas.jpg" alt="Camiseta Nuvens creme, costas">
+                        <img src="img/street-nuvem-branca-frente.jpg" alt="Camiseta Nuvens, frente">
+                        <img class="costas" src="img/street-nuvem-branca-costas.jpg" alt="Camiseta Nuvens, costas">
                     </figure>
-                    <h3>Oversized Nuvens Creme</h3>
-                    <p class="preco"><em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">R$ 109,90</span><small class="preco-depois">depois R$ 129,90</small></p>
+                    <h3>Oversized Nuvens</h3>
+                    <p class="preco"><em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">R$ 89,90</span><small class="preco-depois">de <s>R$ 109,90</s></small></p>
                     <div class="status-linha"><div class="status st-disponivel"><i></i>Disponível</div></div>
-                    <a class="comprar" href="https://wa.me/5527999998911?text=Ol%C3%A1%21%20Tenho%20interesse%20na%20Oversized%20Nuvens%20Creme." target="_blank"><span>COMPRAR</span><svg class="carrinho" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg></a>
+                    <a class="comprar" href="https://wa.me/5527999998911?text=Ol%C3%A1%21%20Tenho%20interesse%20na%20Oversized%20Nuvens." target="_blank" data-nome="Nuvens" data-preco="89.90"><span>COMPRAR</span><svg class="carrinho" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg></a>
+                </article>
+
+                <!-- BLESSAINT BEGE ESCURO -->
+                <article class="produto" id="peca-bege">
+                    <figure class="foto">
+                        <img src="img/street-blessaint-bege-frente.jpg" alt="Camiseta Blessaint Bege Escuro, frente">
+                        <img class="costas" src="img/street-blessaint-bege-costas.jpg" alt="Camiseta Blessaint Bege Escuro, costas">
+                    </figure>
+                    <h3>Oversized Blessaint Bege Escuro</h3>
+                    <p class="preco"><em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">R$ 89,90</span><small class="preco-depois">de <s>R$ 109,90</s></small></p>
+                    <div class="status-linha"><div class="status st-disponivel"><i></i>Disponível</div></div>
+                    <a class="comprar" href="https://wa.me/5527999998911?text=Ol%C3%A1%21%20Tenho%20interesse%20na%20Oversized%20Blessaint%20Bege%20Escuro." target="_blank" data-nome="Blessaint Bege Escuro" data-preco="89.90"><span>COMPRAR</span><svg class="carrinho" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg></a>
                 </article>
 
                 <!-- LOGO LILÁS -->
@@ -1986,6 +2000,7 @@
         .pg-rotulo { display: block; font-size: 12px; font-weight: 700; letter-spacing: 3px; margin: 14px 0 8px; }
         .pg-tams { display: flex; gap: 8px; }
         .pg-tams button { flex: 1; padding: 11px 0; border-radius: 10px; border: 1px solid rgba(242,237,224,.35); background: transparent; color: #F2EDE0; font: inherit; font-weight: 700; cursor: pointer; }
+        .pg-tams button[disabled] { opacity: .35; text-decoration: line-through; cursor: not-allowed; }
         .pg-tams button.ok { background: #F2EDE0; color: #111; }
         .pg-qtd { display: flex; align-items: center; justify-content: center; gap: 12px; }
         .pg-qtd button { width: 38px; height: 38px; border-radius: 10px; border: 1px solid rgba(242,237,224,.35); background: transparent; color: #F2EDE0; font-size: 18px; cursor: pointer; }
@@ -2032,6 +2047,19 @@
             <a class="pg-whats" id="pg-whats" href="#" target="_blank" rel="noopener">PREFIRO FALAR NO WHATSAPP</a>
         </div>
     </div>
+    <script id="peca-direta">
+        /* LINK DIRETO: drop-divine.html?peca=freedom rola até a camisa e destaca */
+        (function () {
+            const q = new URLSearchParams(location.search).get('peca');
+            const el = q && /^[a-z-]+$/.test(q) && document.getElementById('peca-' + q);
+            if (!el) return;
+            el.classList.add('escolhida');
+            let mexeu = false;
+            ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(ev => window.addEventListener(ev, () => mexeu = true, { once: true, passive: true }));
+            const ir = () => { if (!mexeu) el.scrollIntoView({ block: 'center' }); };
+            ir(); window.addEventListener('load', () => { ir(); setTimeout(ir, 400); });
+        })();
+    </script>
     <script id="pagar-bls">
         (function () {
             if (window.pagarBLS) return; window.pagarBLS = true;
@@ -2053,6 +2081,16 @@
             const gravar = v => { try { localStorage.setItem('bls-cep', v); } catch (e) { } };
             const $ = id => document.getElementById(id);
             const pedido = { nome: '', preco: 0, tam: '', qtd: 1 };
+            /* ESTOQUE: estoque.json diz quantas há de cada tamanho. Se não abrir, a compra segue como antes. */
+            let ESTOQUE = {};
+            const estoqueOk = fetch('/estoque.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(j => { ESTOQUE = j || {}; }).catch(() => { });
+            const tem = t => { const g = ESTOQUE[pedido.nome.replace(/^Oversized /i, '')]; return g ? Math.max(0, +g[t] || 0) : 10; };
+            function verEstoque() {
+                document.querySelectorAll('#pg-tams button').forEach(b => { const n = tem(b.textContent); b.disabled = !n; b.title = n ? '' : 'Esgotado'; });
+                if (pedido.tam && !tem(pedido.tam)) pedido.tam = '';
+                if (pedido.tam && pedido.qtd > tem(pedido.tam)) { pedido.qtd = tem(pedido.tam); $('pg-q').textContent = pedido.qtd; }
+                document.querySelectorAll('#pg-tams button').forEach(b => b.classList.toggle('ok', b.textContent === pedido.tam));
+            }
             /* AVISOS: cada aviso some sozinho assim que o campo dele fica certo */
             let avisoDe = '';
             const campoOk = k => k === 'tam' ? !!pedido.tam
@@ -2087,7 +2125,8 @@
                 $('pg-cep').value = fmt(ler());
                 const cli = lerCli(); if (cli.nome && !$('pg-cli').value) $('pg-cli').value = cli.nome; if (cli.tel && !$('pg-tel').value) $('pg-tel').value = cli.tel;
                 $('pg-pagar').disabled = false; $('pg-pagar').firstChild.textContent = 'PAGAR AGORA';
-                conta(); $('pg-fundo').classList.add('aberto');
+                verEstoque(); conta(); $('pg-fundo').classList.add('aberto');
+                estoqueOk.then(() => { verEstoque(); conta(); });
                 if (window.fbq) fbq('track', 'AddToCart', { content_name: nome, currency: 'BRL', value: preco });
             }
             const fechar = () => $('pg-fundo').classList.remove('aberto');
@@ -2110,12 +2149,14 @@
             $('pg-fundo').addEventListener('click', e => { if (e.target.id === 'pg-fundo' || e.target.closest('.pg-fechar')) fechar(); });
             document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
             $('pg-tams').addEventListener('click', e => {
-                const b = e.target.closest('button'); if (!b) return;
-                pedido.tam = b.textContent; document.querySelectorAll('#pg-tams button').forEach(x => x.classList.toggle('ok', x === b)); conta();
+                const b = e.target.closest('button'); if (!b || b.disabled) return;
+                pedido.tam = b.textContent; verEstoque(); document.querySelectorAll('#pg-tams button').forEach(x => x.classList.toggle('ok', x === b)); conta();
             });
             document.querySelector('.pg-qtd').addEventListener('click', e => {
                 const b = e.target.closest('button'); if (!b) return;
-                pedido.qtd = Math.min(10, Math.max(1, pedido.qtd + +b.dataset.q)); $('pg-q').textContent = pedido.qtd; conta();
+                const max = pedido.tam ? Math.min(10, tem(pedido.tam)) : 10, quer = pedido.qtd + +b.dataset.q;
+                pedido.qtd = Math.min(max, Math.max(1, quer)); $('pg-q').textContent = pedido.qtd; conta();
+                if (quer > max && max < 10) avisar('qtd', 'Temos só ' + max + (max === 1 ? ' peça' : ' peças') + ' no tamanho ' + pedido.tam + '.'); else if (avisoDe === 'qtd') avisar('', '');
             });
             $('pg-cli').addEventListener('input', () => { gravarCli(); conta(); });
             $('pg-tel').addEventListener('input', e => { e.target.value = telFmt(e.target.value); gravarCli(); conta(); });
@@ -2347,7 +2388,15 @@
     .player-painel{right:8px}
     .logo img{width:196px}
   }
-  /* PRÉ-VENDA: R$ 109,90 agora, depois R$ 129,90 (discreto, nas cores do site) */
+  /* PRÉ-VENDA: de R$ 109,90 por R$ 89,90 (discreto, nas cores do site) */
+  /* fotos quadradas: a camisa aparece inteira */
+  .v360-foto{aspect-ratio:1/1;background:#141210}
+  .v360-foto img{transform:none}
+  .v360-grande,.v360-miniaturas img{aspect-ratio:1/1;object-fit:cover}
+  @media (max-width:700px){.v360-galeria .v360-grande{height:min(calc(100dvh - 530px),300px,calc(100vw - 160px));min-height:150px;width:auto}.v360-galeria .v360-miniaturas{flex:0 0 52px}.v360-galeria .v360-miniaturas img{width:52px;height:52px}}
+  .foto img{aspect-ratio:1/1;object-fit:cover}
+  .preco-depois s{opacity:.85}
+  .produto.escolhida{outline:2px solid #F2EDE0;outline-offset:4px;border-radius:14px}
   .pre-venda{font-style:normal;font-size:.72em;font-weight:700;letter-spacing:2px;color:#BDB8AC;margin-right:4px;vertical-align:1px}
   .preco-depois{display:block;font-size:11px;font-weight:400;letter-spacing:.5px;color:#BDB8AC;margin:2px 0 0}
   .preco-valor{white-space:nowrap}

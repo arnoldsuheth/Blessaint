@@ -6,6 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0,maximum-scale=1">
     <title>BLESSAINT</title>
     <meta name="description" content="BLESSAINT: Streetwear gospel com propósito.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="BLESSAINT · Drop Divine">
+    <meta property="og:description" content="BLESSAINT: Streetwear gospel com propósito.">
+    <meta property="og:image" content="https://www.blessaint.com.br/img/og/loja.jpg">
+    <meta name="twitter:card" content="summary_large_image">
 
     <!-- Ícone da aba do navegador (a cruz da marca) -->
     <link rel="icon" href="img/cruz-branca.png">
@@ -1631,7 +1636,7 @@
             <img class="enfeite rapido" src="img/enfeites/anjo-arco.png" alt="" style="width: 150px; right: 6%; top: 40px;">
             <img class="enfeite" src="img/enfeites/anjo-pedestal.png" alt="" style="width: 200px; right: 4%; bottom: 20px;">
             <h2>DROP DIVINE</h2>
-            <p class="dica"><span class="no-mouse">Passe o mouse num card para ver as costas · clique para ver a peça</span><span class="no-toque">Toque num card para ver a peça</span></p>
+            <p class="dica"><span class="no-mouse">Passe o mouse num card para ver o outro lado · clique para ver a peça</span><span class="no-toque">Toque num card para ver a peça</span></p>
 
             <div class="v360-cena" id="v360-cena">
                 <div class="v360-inclina">
@@ -1644,7 +1649,7 @@
             <form class="frete-bls" id="frete-bls" autocomplete="postal-code">
                 <label for="cep-bls">CALCULE O FRETE</label>
                 <div class="linha"><input id="cep-bls" inputmode="numeric" maxlength="9" placeholder="Seu CEP" aria-label="Seu CEP"><button type="submit">OK</button></div>
-                <small id="cep-bls-info">Digite seu CEP: o frete já entra no total quando você tocar em COMPRAR. Grátis acima de R$ 299.</small>
+                <small id="cep-bls-info">Digite seu CEP: o frete já entra no total quando você tocar em COMPRAR. Grátis acima de R$ 299.</small>
             </form>
 
             <a class="botao" href="drop-divine.html">VER DROP DIVINE</a>
@@ -1912,17 +1917,20 @@
     <script>
         /* 1) A LISTA DE PRODUTOS: para mudar preço, nome ou status, é só editar aqui
            status: 'lancamento' (laranja) · 'disponivel' (verde) · 'esgotado' (vermelha, riscado) */
-        /* PRÉ-VENDA: o preço da lista é o de pré-venda; depois ele passa para este valor (só aparece no site, não muda o que é cobrado) */
-        const PRECO_DEPOIS = 'R$ 129,90';
-        const precoHTML = p => p.status.includes('esgotado') ? p.preco : '<em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">' + p.preco + '</span><small class="preco-depois">depois ' + PRECO_DEPOIS + '</small>';
+        /* PRÉ-VENDA: o preço da lista é o cobrado; este é o preço normal, que aparece riscado */
+        const PRECO_NORMAL = 'R$ 109,90';
+        const precoHTML = p => p.status.includes('esgotado') ? p.preco : '<em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">' + p.preco + '</span><small class="preco-depois">de <s>' + PRECO_NORMAL + '</s></small>';
+        /* a foto que aparece primeiro é a do lado da estampa */
+        const lados = p => p.principal === 'costas' ? ['costas', 'frente'] : ['frente', 'costas'];
         const produtos = [
-            { nome: 'Freedom Creme', arquivo: 'freedom-creme', preco: 'R$ 109,90', status: ['lancamento', 'disponivel'] },
-            { nome: 'Freedom Lilás', arquivo: 'freedom-lilas', preco: 'R$ 109,90', status: ['lancamento', 'disponivel'] },
-            { nome: 'Freedom Preta', arquivo: 'freedom-preta', preco: 'R$ 109,90', status: ['lancamento', 'disponivel'] },
-            { nome: 'Multiplicação', arquivo: 'multiplicacao-preta', preco: 'R$ 109,90', status: ['disponivel'] },
-            { nome: 'Você Não É Todo Mundo', arquivo: 'voce-nao-e-todo-mundo-creme', preco: 'R$ 109,90', status: ['disponivel'] },
-            { nome: 'Another in the Fire', arquivo: 'another-in-the-fire-preta', preco: 'R$ 109,90', status: ['disponivel'] },
-            { nome: 'Nuvens Creme', arquivo: 'nuvens-creme', preco: 'R$ 109,90', status: ['disponivel'] },
+            { nome: 'Freedom Preta', arquivo: 'street-freedom-preta', principal: 'costas', preco: 'R$ 89,90', status: ['lancamento', 'disponivel'] },
+            { nome: 'Freedom Bege Escuro', arquivo: 'street-freedom-bege', principal: 'costas', preco: 'R$ 89,90', status: ['lancamento', 'disponivel'] },
+            { nome: 'Freedom Branca', arquivo: 'street-freedom-branca', principal: 'costas', preco: 'R$ 89,90', status: ['lancamento', 'disponivel'] },
+            { nome: 'Freedom Off White', arquivo: 'street-freedom-offwhite', principal: 'costas', preco: 'R$ 89,90', status: ['lancamento', 'disponivel'] },
+            { nome: 'Another in the Fire', arquivo: 'street-another-in-the-fire-preta', principal: 'frente', preco: 'R$ 89,90', status: ['disponivel'] },
+            { nome: 'Você Não É Todo Mundo', arquivo: 'street-voce-nao-e-todo-mundo-offwhite', principal: 'costas', preco: 'R$ 89,90', status: ['disponivel'] },
+            { nome: 'Nuvens', arquivo: 'street-nuvem-branca', principal: 'frente', preco: 'R$ 89,90', status: ['disponivel'] },
+            { nome: 'Blessaint Bege Escuro', arquivo: 'street-blessaint-bege', principal: 'frente', preco: 'R$ 89,90', status: ['disponivel'] },
             { nome: 'Logo Lilás', arquivo: 'boxlogo-lilas', preco: 'R$ 109,90', status: ['esgotado'] },
             { nome: 'Logo Branca', arquivo: 'boxlogo-preta', preco: 'R$ 109,90', status: ['esgotado'] },
             { nome: 'Logo Branca Minimalista', arquivo: 'logo-peito-preta', preco: 'R$ 109,90', status: ['esgotado'] }
@@ -1953,8 +1961,8 @@
                         ${p.status.includes('lancamento') ? '<span class="v360-novo">LANÇAMENTO</span>' : ''}
                     </div>
                     <div class="v360-foto">
-                        <img src="img/${p.arquivo}-frente.jpg" alt="${p.nome}, frente" draggable="false">
-                        <img class="v360-costas" src="img/${p.arquivo}-costas.jpg" alt="${p.nome}, costas" draggable="false">
+                        <img src="img/${p.arquivo}-${lados(p)[0]}.jpg" alt="${p.nome}, ${lados(p)[0]}" draggable="false">
+                        <img class="v360-costas" src="img/${p.arquivo}-${lados(p)[1]}.jpg" alt="${p.nome}, ${lados(p)[1]}" draggable="false">
                     </div>
                     <div class="v360-info">
                         <div><b>${p.nome.toUpperCase()}</b><span>${precoHTML(p)}</span></div>
@@ -2035,8 +2043,9 @@
                 if (moveu > 6) return;   /* foi um arraste, não um clique */
                 if (e.target.closest('.comprar')) return;   /* clicou no COMPRAR: vai direto pra loja */
                 const p = produtos[i];
-                miniFrente.src = 'img/' + p.arquivo + '-frente.jpg';
-                miniCostas.src = 'img/' + p.arquivo + '-costas.jpg';
+                miniFrente.src = 'img/' + p.arquivo + '-' + lados(p)[0] + '.jpg';
+                miniCostas.src = 'img/' + p.arquivo + '-' + lados(p)[1] + '.jpg';
+                miniFrente.alt = lados(p)[0]; miniCostas.alt = lados(p)[1];
                 grande.src = miniFrente.src;
                 grande.alt = p.nome;
                 miniFrente.classList.add('ativa');
@@ -2172,6 +2181,7 @@
         .pg-rotulo { display: block; font-size: 12px; font-weight: 700; letter-spacing: 3px; margin: 14px 0 8px; }
         .pg-tams { display: flex; gap: 8px; }
         .pg-tams button { flex: 1; padding: 11px 0; border-radius: 10px; border: 1px solid rgba(242,237,224,.35); background: transparent; color: #F2EDE0; font: inherit; font-weight: 700; cursor: pointer; }
+        .pg-tams button[disabled] { opacity: .35; text-decoration: line-through; cursor: not-allowed; }
         .pg-tams button.ok { background: #F2EDE0; color: #111; }
         .pg-qtd { display: flex; align-items: center; justify-content: center; gap: 12px; }
         .pg-qtd button { width: 38px; height: 38px; border-radius: 10px; border: 1px solid rgba(242,237,224,.35); background: transparent; color: #F2EDE0; font-size: 18px; cursor: pointer; }
@@ -2239,6 +2249,16 @@
             const gravar = v => { try { localStorage.setItem('bls-cep', v); } catch (e) { } };
             const $ = id => document.getElementById(id);
             const pedido = { nome: '', preco: 0, tam: '', qtd: 1 };
+            /* ESTOQUE: estoque.json diz quantas há de cada tamanho. Se não abrir, a compra segue como antes. */
+            let ESTOQUE = {};
+            const estoqueOk = fetch('/estoque.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(j => { ESTOQUE = j || {}; }).catch(() => { });
+            const tem = t => { const g = ESTOQUE[pedido.nome.replace(/^Oversized /i, '')]; return g ? Math.max(0, +g[t] || 0) : 10; };
+            function verEstoque() {
+                document.querySelectorAll('#pg-tams button').forEach(b => { const n = tem(b.textContent); b.disabled = !n; b.title = n ? '' : 'Esgotado'; });
+                if (pedido.tam && !tem(pedido.tam)) pedido.tam = '';
+                if (pedido.tam && pedido.qtd > tem(pedido.tam)) { pedido.qtd = tem(pedido.tam); $('pg-q').textContent = pedido.qtd; }
+                document.querySelectorAll('#pg-tams button').forEach(b => b.classList.toggle('ok', b.textContent === pedido.tam));
+            }
             /* AVISOS: cada aviso some sozinho assim que o campo dele fica certo */
             let avisoDe = '';
             const campoOk = k => k === 'tam' ? !!pedido.tam
@@ -2273,7 +2293,8 @@
                 $('pg-cep').value = fmt(ler());
                 const cli = lerCli(); if (cli.nome && !$('pg-cli').value) $('pg-cli').value = cli.nome; if (cli.tel && !$('pg-tel').value) $('pg-tel').value = cli.tel;
                 $('pg-pagar').disabled = false; $('pg-pagar').firstChild.textContent = 'PAGAR AGORA';
-                conta(); $('pg-fundo').classList.add('aberto');
+                verEstoque(); conta(); $('pg-fundo').classList.add('aberto');
+                estoqueOk.then(() => { verEstoque(); conta(); });
                 if (window.fbq) fbq('track', 'AddToCart', { content_name: nome, currency: 'BRL', value: preco });
             }
             const fechar = () => $('pg-fundo').classList.remove('aberto');
@@ -2296,12 +2317,14 @@
             $('pg-fundo').addEventListener('click', e => { if (e.target.id === 'pg-fundo' || e.target.closest('.pg-fechar')) fechar(); });
             document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
             $('pg-tams').addEventListener('click', e => {
-                const b = e.target.closest('button'); if (!b) return;
-                pedido.tam = b.textContent; document.querySelectorAll('#pg-tams button').forEach(x => x.classList.toggle('ok', x === b)); conta();
+                const b = e.target.closest('button'); if (!b || b.disabled) return;
+                pedido.tam = b.textContent; verEstoque(); document.querySelectorAll('#pg-tams button').forEach(x => x.classList.toggle('ok', x === b)); conta();
             });
             document.querySelector('.pg-qtd').addEventListener('click', e => {
                 const b = e.target.closest('button'); if (!b) return;
-                pedido.qtd = Math.min(10, Math.max(1, pedido.qtd + +b.dataset.q)); $('pg-q').textContent = pedido.qtd; conta();
+                const max = pedido.tam ? Math.min(10, tem(pedido.tam)) : 10, quer = pedido.qtd + +b.dataset.q;
+                pedido.qtd = Math.min(max, Math.max(1, quer)); $('pg-q').textContent = pedido.qtd; conta();
+                if (quer > max && max < 10) avisar('qtd', 'Temos só ' + max + (max === 1 ? ' peça' : ' peças') + ' no tamanho ' + pedido.tam + '.'); else if (avisoDe === 'qtd') avisar('', '');
             });
             $('pg-cli').addEventListener('input', () => { gravarCli(); conta(); });
             $('pg-tel').addEventListener('input', e => { e.target.value = telFmt(e.target.value); gravarCli(); conta(); });
@@ -2533,7 +2556,15 @@
     .player-painel{right:8px}
     .logo img{width:196px}
   }
-  /* PRÉ-VENDA: R$ 109,90 agora, depois R$ 129,90 (discreto, nas cores do site) */
+  /* PRÉ-VENDA: de R$ 109,90 por R$ 89,90 (discreto, nas cores do site) */
+  /* fotos quadradas: a camisa aparece inteira */
+  .v360-foto{aspect-ratio:1/1;background:#141210}
+  .v360-foto img{transform:none}
+  .v360-grande,.v360-miniaturas img{aspect-ratio:1/1;object-fit:cover}
+  @media (max-width:700px){.v360-galeria .v360-grande{height:min(calc(100dvh - 530px),300px,calc(100vw - 160px));min-height:150px;width:auto}.v360-galeria .v360-miniaturas{flex:0 0 52px}.v360-galeria .v360-miniaturas img{width:52px;height:52px}}
+  .foto img{aspect-ratio:1/1;object-fit:cover}
+  .preco-depois s{opacity:.85}
+  .produto.escolhida{outline:2px solid #F2EDE0;outline-offset:4px;border-radius:14px}
   .pre-venda{font-style:normal;font-size:.72em;font-weight:700;letter-spacing:2px;color:#BDB8AC;margin-right:4px;vertical-align:1px}
   .preco-depois{display:block;font-size:11px;font-weight:400;letter-spacing:.5px;color:#BDB8AC;margin:2px 0 0}
   .preco-valor{white-space:nowrap}
