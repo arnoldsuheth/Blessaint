@@ -1918,19 +1918,19 @@
         /* 1) A LISTA DE PRODUTOS: para mudar preço, nome ou status, é só editar aqui
            status: 'lancamento' (laranja) · 'disponivel' (verde) · 'esgotado' (vermelha, riscado) */
         /* PRÉ-VENDA: o preço da lista é o cobrado; este é o preço normal, que aparece riscado */
-        const PRECO_NORMAL = 'R$ 109,90';
+        const PRECO_NORMAL = 'R$ 129,90';
         const precoHTML = p => p.status.includes('esgotado') ? p.preco : '<em class="pre-venda">PRÉ-VENDA</em><span class="preco-valor">' + p.preco + '</span><small class="preco-depois">de <s>' + PRECO_NORMAL + '</s></small>';
         /* a foto que aparece primeiro é a do lado da estampa */
         const lados = p => p.principal === 'costas' ? ['costas', 'frente'] : ['frente', 'costas'];
         const produtos = [
-            { nome: 'Freedom Preta', arquivo: 'street-freedom-preta', principal: 'costas', preco: 'R$ 89,90', status: ['lancamento', 'disponivel'] },
-            { nome: 'Freedom Bege Escuro', arquivo: 'street-freedom-bege', principal: 'costas', preco: 'R$ 89,90', status: ['lancamento', 'disponivel'] },
-            { nome: 'Freedom Branca', arquivo: 'street-freedom-branca', principal: 'costas', preco: 'R$ 89,90', status: ['lancamento', 'disponivel'] },
-            { nome: 'Freedom Off White', arquivo: 'street-freedom-offwhite', principal: 'costas', preco: 'R$ 89,90', status: ['lancamento', 'disponivel'] },
-            { nome: 'Another in the Fire', arquivo: 'street-another-in-the-fire-preta', principal: 'frente', preco: 'R$ 89,90', status: ['disponivel'] },
-            { nome: 'Você Não É Todo Mundo', arquivo: 'street-voce-nao-e-todo-mundo-offwhite', principal: 'costas', preco: 'R$ 89,90', status: ['disponivel'] },
-            { nome: 'Nuvens', arquivo: 'street-nuvem-branca', principal: 'frente', preco: 'R$ 89,90', status: ['disponivel'] },
-            { nome: 'Blessaint Bege Escuro', arquivo: 'street-blessaint-bege', principal: 'frente', preco: 'R$ 89,90', status: ['disponivel'] },
+            { nome: 'Freedom Preta', arquivo: 'street-freedom-preta', principal: 'costas', preco: 'R$ 109,90', status: ['lancamento', 'disponivel'] },
+            { nome: 'Freedom Bege Escuro', arquivo: 'street-freedom-bege', principal: 'costas', preco: 'R$ 109,90', status: ['lancamento', 'disponivel'] },
+            { nome: 'Freedom Branca', arquivo: 'street-freedom-branca', principal: 'costas', preco: 'R$ 109,90', status: ['lancamento', 'disponivel'] },
+            { nome: 'Freedom Off White', arquivo: 'street-freedom-offwhite', principal: 'costas', preco: 'R$ 109,90', status: ['lancamento', 'disponivel'] },
+            { nome: 'Another in the Fire', arquivo: 'street-another-in-the-fire-preta', principal: 'frente', preco: 'R$ 109,90', status: ['disponivel'] },
+            { nome: 'Você Não É Todo Mundo', arquivo: 'street-voce-nao-e-todo-mundo-offwhite', principal: 'costas', preco: 'R$ 109,90', status: ['disponivel'] },
+            { nome: 'Nuvens', arquivo: 'street-nuvem-branca', principal: 'frente', preco: 'R$ 109,90', status: ['disponivel'] },
+            { nome: 'Blessaint Bege Escuro', arquivo: 'street-blessaint-bege', principal: 'frente', preco: 'R$ 109,90', status: ['disponivel'] },
         ];
 
         /* A etiqueta de status: bolinha colorida + palavra */
@@ -2273,8 +2273,8 @@
             /* SACOLA: camisas já escolhidas (ficam 7 dias no aparelho). A camisa aberta na janela é o "pedido". */
             const curto = n => n.replace(/^Oversized /i, '');
             let sacola = [];
-            try { const g = JSON.parse(localStorage.getItem('bls-sacola') || 'null'); if (g && Date.now() - g.em < 6048e5 && Array.isArray(g.itens)) sacola = g.itens.filter(i => i && typeof i.nome === 'string' && i.preco > 0 && i.qtd > 0 && /^(P|M|G|GG)$/.test(i.tam)); } catch (e) { }
-            const guardar = () => { try { sacola.length ? localStorage.setItem('bls-sacola', JSON.stringify({ em: Date.now(), itens: sacola })) : localStorage.removeItem('bls-sacola'); } catch (e) { } };
+            try { const g = JSON.parse(localStorage.getItem('bls-sacola-2') || 'null'); if (g && Date.now() - g.em < 6048e5 && Array.isArray(g.itens)) sacola = g.itens.filter(i => i && typeof i.nome === 'string' && i.preco > 0 && i.qtd > 0 && /^(P|M|G|GG)$/.test(i.tam)); } catch (e) { }
+            const guardar = () => { try { sacola.length ? localStorage.setItem('bls-sacola-2', JSON.stringify({ em: Date.now(), itens: sacola })) : localStorage.removeItem('bls-sacola-2'); } catch (e) { } };
             const doEstoque = (nome, t) => { const g = ESTOQUE[curto(nome)]; return g ? Math.max(0, +g[t] || 0) : 10; };
             const naSacola = (nome, t) => sacola.reduce((s, i) => s + (i.nome === nome && i.tam === t ? i.qtd : 0), 0);
             const tem = t => Math.max(0, doEstoque(pedido.nome, t) - naSacola(pedido.nome, t));
@@ -2363,7 +2363,7 @@
                 sacola = sacola.map(i => ({ ...i, qtd: Math.min(i.qtd, doEstoque(i.nome, i.tam)) })).filter(i => i.qtd > 0); guardar(); mostrarSacola();
             });
             /* voltou da tela de pagamento: o botão volta a funcionar */
-            window.addEventListener('pageshow', e => { if (!e.persisted) return; try { if (!localStorage.getItem('bls-sacola')) sacola = []; } catch (x) { } $('pg-pagar').disabled = false; $('pg-pagar').firstChild.textContent = 'PAGAR AGORA'; mostrarSacola(); if (!sacola.length && !pedido.nome) fechar(); else conta(); });
+            window.addEventListener('pageshow', e => { if (!e.persisted) return; try { if (!localStorage.getItem('bls-sacola-2')) sacola = []; } catch (x) { } $('pg-pagar').disabled = false; $('pg-pagar').firstChild.textContent = 'PAGAR AGORA'; mostrarSacola(); if (!sacola.length && !pedido.nome) fechar(); else conta(); });
             mostrarSacola();
 
             document.addEventListener('click', e => {
@@ -2628,7 +2628,7 @@
     .player-painel{right:8px}
     .logo img{width:196px}
   }
-  /* PRÉ-VENDA: de R$ 109,90 por R$ 89,90 (discreto, nas cores do site) */
+  /* PRÉ-VENDA: de R$ 129,90 por R$ 109,90 (discreto, nas cores do site) */
   /* fotos quadradas: a camisa aparece inteira */
   .v360-foto{aspect-ratio:1/1;background:#141210}
   .v360-foto img{transform:none}
