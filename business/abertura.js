@@ -69,7 +69,7 @@
   if(quieto){var im0=new Image();im0.src=LOGO;im0.className='bb-logo-estatica';box.appendChild(im0);return}
   carregaLogo(function(im){if(!im)return;var ps=[],W=0,H=0,dpr=Math.min(2,devicePixelRatio||1);
    function montar(){var r=box.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
-    var larg=Math.round(Math.min(W*.86,520)),a=pontos(im,larg,Math.max(2,Math.round(larg/160)));var ox=(W-a.w)/2,oy=(H-a.h)/2;ps=a.pts.map(function(q){var ang=Math.random()*6.283,R=Math.max(W,H)*(.5+Math.random()*.7);return {x:W/2+Math.cos(ang)*R,y:H/2+Math.sin(ang)*R,tx:ox+q.x,ty:oy+q.y,vx:0,vy:0,c:q.c,d:Math.random()*500}})}
+    var larg=Math.round(Math.min(W*.9,520,H*.94*835/461)),a=pontos(im,larg,Math.max(2,Math.round(larg/160)));var ox=(W-a.w)/2,oy=(H-a.h)/2;ps=a.pts.map(function(q){var ang=Math.random()*6.283,R=Math.max(W,H)*(.5+Math.random()*.7);return {x:W/2+Math.cos(ang)*R,y:H/2+Math.sin(ang)*R,tx:ox+q.x,ty:oy+q.y,vx:0,vy:0,c:q.c,d:Math.random()*500}})}
    montar();var mx=-999,my=-999,t0=performance.now(),raf=0,vis=true;
    box.addEventListener('pointermove',function(e){var r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
    box.addEventListener('pointerleave',function(){mx=my=-999});

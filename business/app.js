@@ -149,7 +149,7 @@ const MODS=[['videos','Vídeos prontos','video','Enviar os vídeos aprovados pel
 const ehMod=t=>MODS.some(m=>m[0]===t);
 const rotaOk=t=>TABS.some(x=>x[0]===t)||ehMod(t)||t==='mais';
 let tab=(location.hash.slice(1)||'inicio');if(!rotaOk(tab))tab='inicio';
-let filtro={estoque:'',vendas:'mes',orc:'Aberto',fin:'',compras:'aberto',reservas:'abertas',rel:'',tar:'pend',busca:''};
+let filtro={estoque:'',vendas:'mes',orc:'Todos',fin:'',compras:'aberto',reservas:'abertas',rel:'',tar:'pend',busca:''};
 function irPara(t){tab=t;history.replaceState(null,'','#'+tab);render();scrollTo(0,0);if(t==='busca')setTimeout(()=>$('#buscaIn')?.focus(),0)}
 function shell(){app.innerHTML=`<header class="top"><span class="bb-topo-logo"><img src="${LOGO}" alt="BLESSAINT Business"></span><span class="sync" id="sync"></span><button type="button" class="top-busca" id="topBusca" aria-label="Busca geral">${svg('busca',20)}</button><button type="button" class="tema-btn" id="temaBtn" aria-label="Mudar tema">${temaNome()}</button></header><img class="coracao-fundo" src="../img/enfeites/coracao.png" alt="" aria-hidden="true"><main id="main"></main><nav class="tabs" aria-label="Seções">${[...TABS,['mais','Mais','grade']].map(([id,l,i])=>`<button data-tab="${id}">${svg(i)}<span>${l}</span></button>`).join('')}</nav>`;
  $('#topBusca').onclick=()=>irPara('busca');
@@ -240,7 +240,7 @@ function vInicio(){const k=mesKey(today()),r=mesResumo(k);
  <div class="sec"><h3>Vendas pagas · últimos 6 meses</h3><div class="card"><div class="chart">${meses.map((m,i)=>`<div class="${i===5?'cur':''} go" data-go="financas@${m}" role="button" title="Ver ${mesNome(m)}"><small>${vals[i]?money(vals[i]).replace(',00',''):''}</small><i style="height:${Math.max(2,vals[i]/max*90)}%"></i><small>${mesNome(m)}</small></div>`).join('')}</div></div></div>
  <div class="sec"><h3>Estoque baixo <button class="ver" data-go="estoque">ver estoque ›</button></h3>${baixos.length?`<div class="list">${baixos.slice(0,6).map(itemProduto).join('')}</div>`:'<div class="empty">Nenhuma peça abaixo do mínimo.</div>'}</div>
  <div class="sec"><h3>Contas a pagar <button class="ver" data-go="financas">ver finanças ›</button></h3>${contas.length?`<div class="list">${contas.slice(0,5).map(itemEntrada).join('')}</div>`:'<div class="empty">Nenhuma conta pendente.</div>'}</div>
- <div class="sec"><h3>Orçamentos em aberto <button class="ver" data-go="orcamentos">ver todos ›</button></h3>${abertos.length?`<div class="list">${abertos.slice(0,5).map(itemOrc).join('')}</div>`:'<div class="empty">Nenhum orçamento em aberto.</div>'}</div>
+ <div class="sec"><h3>Orçamentos em aberto <button class="ver" data-go="orcamentos">ver todos ›</button></h3>${abertos.length?`<div class="list">${abertos.slice(0,5).map(itemOrc).join('')}</div>`:`<div class="empty">Nenhum em aberto. ${pl(S.budgets.length,'orçamento guardado','orçamentos guardados')} em ver todos.</div>`}</div>
  <div class="sec"><h3>Mais ferramentas</h3>${tilesMods()}</div>`}
 
 
@@ -376,7 +376,7 @@ function itemOrc(b){const venc=b.status==='Aberto'&&b.validUntil&&b.validUntil<t
 function vOrc(){const list=S.budgets.filter(b=>filtro.orc==='Todos'||b.status===filtro.orc).sort((a,b)=>b.date.localeCompare(a.date));
  return `<h1 class="page">Orçamentos</h1><p class="lead">Orçamentos que você pediu (fornecedores, estampas, produção) e que enviou (atacado, parcerias).</p>
  <div class="row" style="margin-bottom:12px"><button class="btn main" data-act="novo-orc">${svg('plus',18)} Novo orçamento</button></div>
- <div class="seg">${['Aberto','Aprovado','Recusado','Todos'].map(v=>`<button data-seg-orc="${v}" class="${filtro.orc===v?'on':''}">${v==='Aberto'?'Em aberto':v==='Todos'?'Todos':v+'s'}</button>`).join('')}</div>
+ <div class="seg">${['Todos','Aberto','Aprovado','Recusado'].map(v=>`<button data-seg-orc="${v}" class="${filtro.orc===v?'on':''}">${v==='Aberto'?'Em aberto':v==='Todos'?'Todos':v+'s'}</button>`).join('')}</div>
  ${list.length?`<div class="list">${list.map(itemOrc).join('')}</div>`:'<div class="empty">Nenhum orçamento aqui.</div>'}`}
 function formOrc(b){const n=!b;b=b||{id:uid(),date:today(),title:'',kind:'Recebido de fornecedor',party:'',value:0,status:'Aberto',validUntil:'',details:''};
  openDlg(n?'Novo orçamento':'Editar orçamento',`<label class="field">O que é<input name="title" value="${esc(b.title)}" required maxlength="120" placeholder="Ex.: 50 camisetas oversized, estampa silk"></label>
@@ -393,11 +393,14 @@ function formOrc(b){const n=!b;b=b||{id:uid(),date:today(),title:'',kind:'Recebi
 
 /* ---------- Finanças ---------- */
 function itemEntrada(e){const late=!e.paid&&!!e.date&&e.date<today();return `<button class="item" data-edit-ent="${e.id}"><span class="grow"><b>${esc(e.desc)}</b><small>${e.date?dataBR(e.date):'Sem data'} · ${esc(e.category||'Geral')}</small></span><span class="end"><b style="color:${e.type==='Entrada'?'var(--ok)':'var(--text)'}">${e.type==='Entrada'?'+':'−'} ${money(e.value)}</b><span class="tag ${e.paid?'ok':late?'bad':'warn'}">${e.paid?(e.type==='Entrada'?'Recebido':'Pago'):late?'Atrasado':'Pendente'}</span></span></button>`}
-function vFin(){const k=filtro.fin||mesKey(today()),r=mesResumo(k);const list=S.entries.filter(e=>mesKey(e.date)===k||(!e.paid&&mesKey(e.date)<k)).sort((a,b)=>a.date.localeCompare(b.date));
+// 26/12/2026 (Arnold): venda "Vai pagar" aparece nas Finanças como dinheiro a receber. Não entra no saldo até ser paga.
+function itemReceber(s){const n=s.items.reduce((a,i)=>a+i.qty,0);return `<button class="item" data-edit-venda="${s.id}"><span class="grow"><b>${esc(s.client||'Cliente não informado')}</b><small>${dataBR(s.date)} · ${pl(n,'camisa','camisas')} · ${esc(s.payment)}</small></span><span class="end"><b style="color:var(--ok)">+ ${money(saleTotal(s))}</b><span class="tag warn">A receber</span></span></button>`}
+function vFin(){const k=filtro.fin||mesKey(today()),r=mesResumo(k);const areceber=S.sales.filter(s=>s.status==='Pendente'&&mesKey(s.date)<=k).sort((a,b)=>a.date.localeCompare(b.date));const list=S.entries.filter(e=>mesKey(e.date)===k||(!e.paid&&mesKey(e.date)<k)).sort((a,b)=>a.date.localeCompare(b.date));
  const opts=[...new Set([mesKey(today()),...S.entries.map(e=>mesKey(e.date)),...S.sales.map(s=>mesKey(s.date))].filter(Boolean))].sort().reverse();
  return `<h1 class="page">Finanças</h1><p class="lead">As vendas pagas entram sozinhas. Aqui você lança o resto: compras, fretes, anúncios, taxas e outras entradas.</p>
  <div class="row" style="margin-bottom:12px"><button class="btn main" data-act="nova-saida">${svg('plus',18)} Saída</button><button class="btn" data-act="nova-entrada">${svg('plus',18)} Entrada</button><select data-filtro="fin" style="width:auto;margin-left:auto" aria-label="Mês">${opts.map(o=>`<option value="${o}" ${o===k?'selected':''}>${new Date(o+'-15T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</option>`).join('')}</select></div>
  <div class="grid4"><div class="kpi"><small>Vendas pagas</small><strong>${money(r.rec)}</strong></div><div class="kpi"><small>Outras entradas</small><strong>${money(r.extras)}</strong></div><div class="kpi"><small>Saídas pagas</small><strong>${money(r.saidas)}</strong></div><div class="kpi"><small>Saldo</small><strong style="color:${r.saldo<0?'var(--bad)':'var(--ok)'}">${money(r.saldo)}</strong></div></div>
+ ${areceber.length?`<div class="sec"><h3>A receber de clientes · ${money(areceber.reduce((a,s)=>a+saleTotal(s),0))}</h3><p class="note" style="margin-bottom:8px">Ainda não entra no saldo. Quando o dinheiro cair, toque na venda e marque Já pagou.</p><div class="list">${areceber.map(itemReceber).join('')}</div></div>`:''}
  <div class="sec"><h3>Lançamentos do mês e pendentes</h3>${list.length?`<div class="list">${list.map(itemEntrada).join('')}</div>`:'<div class="empty">Nenhum lançamento neste mês.</div>'}</div>`}
 function formEntradaFin(e,type){const n=!e;e=e||{id:uid(),date:today(),desc:'',type,category:type==='Saída'?'Estoque':'Outros',value:0,paid:true};
  const cats=e.type==='Saída'?['Estoque','Estampa / produção','Frete','Anúncios','Embalagem','Taxas','Outros']:['Atacado','Parceria','Aporte','Outros'];

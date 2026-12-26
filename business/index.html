@@ -276,7 +276,7 @@ html[data-tema=linho] .bb-hero{background:radial-gradient(ellipse at 50% 0%,rgba
  .tabs button.on{color:#1a140b!important;background:linear-gradient(150deg,#f3ead7,#c9a45c)!important;box-shadow:0 8px 18px -10px #c9a45c!important}
  .tabs button:active{transform:scale(.92)}
  .bb-hero{padding:14px 12px 18px}
- .bb-hero-logo{height:110px}
+ .bb-hero-logo{height:146px}
  .bb-verso blockquote{font-size:15px}
  .inv-pct{font-size:24px!important}
  .inv-top{grid-template-columns:1fr 1fr!important}
@@ -396,12 +396,14 @@ dialog .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}dialog .grid2>*{min-
 /* 26/12/2026: resumo da venda com fotos */
 .item.venda{flex-wrap:wrap;row-gap:10px}.vd-fotos{display:flex;flex-wrap:wrap;gap:6px;width:100%}.vd-f{display:grid;justify-items:center;gap:3px;width:calc((100% - 30px)/6);max-width:64px}
 .item.venda .vd-f img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:9px}.vd-f i{font-style:normal;font-weight:800;font-size:12px;color:var(--ouro2);white-space:nowrap}.vd-res{width:100%}
+/* 26/12/2026: nome comprido desce para a linha de baixo em vez de terminar em reticências */
+.item .grow b{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 </style></head>
 <body>
 <div id="app"></div>
 <dialog id="dlg"></dialog>
 <div id="toast" class="toast hidden" role="status"></div>
-<script src="abertura.js?v=6b2fbc6c"></script>
-<script src="app.js?v=6b2fbc6c"></script>
+<script src="abertura.js?v=6b2fbe28"></script>
+<script src="app.js?v=6b2fbe28"></script>
 </body>
 </html>
