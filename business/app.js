@@ -307,7 +307,8 @@ function pixVenda(s){const q=s.items.reduce((a,i)=>a+i.qty,0),tam=SIZES.map(z=>[
  return {link,texto:`${oi}${nome?', '+nome:''}! ${q===1?`Sua camisa${t1} da BLESSAINT está separada`:`Suas ${q} camisas${t1} da BLESSAINT estão separadas`}.\nAqui está o Pix: ${link}\nMe manda o comprovante depois?`}}
 const podePix=s=>s.status==='Pendente'&&s.payment==='Pix'&&saleTotal(s)>0;
 function cartaoVenda(s){return podePix(s)?`<div class="vpix">${itemVenda(s)}<button type="button" class="btn main full" data-pix-venda="${s.id}">${svg('envia',18)} Enviar cobrança</button></div>`:itemVenda(s)}
-function itemVenda(s){const n=s.items.reduce((a,i)=>a+i.qty,0);return `<button class="item" data-edit-venda="${s.id}"><span class="grow"><b>${esc(s.client||'Cliente não informado')}</b><small>${dataBR(s.date)} · ${pl(n,'peça','peças')} · ${esc(s.channel)} · ${esc(s.payment)}</small><small>${esc(s.items.map(i=>(prod(i.productId)?.name||'Peça excluída').replace('Oversized ','')+' '+i.size+(i.qty>1?' ×'+i.qty:'')).join(', '))}</small></span><span class="end"><b>${money(saleTotal(s))}</b><span class="tag ${s.status==='Pago'?'ok':'warn'}">${s.status}</span></span></button>`}
+// 26/12/2026 (Arnold): resumo com a foto de cada camisa e o tamanho, no lugar do texto emendado
+function itemVenda(s){const n=s.items.reduce((a,i)=>a+i.qty,0);return `<button class="item venda" data-edit-venda="${s.id}"><span class="grow"><b>${esc(s.client||'Cliente não informado')}</b><small>${dataBR(s.date)} · ${esc(s.channel)} · ${esc(s.payment)}</small></span><span class="end"><b>${money(saleTotal(s))}</b><span class="tag ${s.status==='Pago'?'ok':'warn'}">${s.status}</span></span><span class="vd-fotos">${s.items.map(i=>{const p=prod(i.productId),nome=p?p.name.replace('Oversized ',''):'Peça excluída';return `<span class="vd-f" title="${esc(nome)}"><img src="${esc(p?fotoEstampa(p):LOGO)}" data-fr="${esc(p?.image||LOGO)}" alt="${esc(nome)}" loading="lazy" onerror="const f=this.dataset.fr;this.dataset.fr='${LOGO}';if(f)this.src=f;if(f==='${LOGO}')this.onerror=null"><i>${esc(i.size)}${i.qty>1?' ×'+i.qty:''}</i></span>`}).join('')}</span><small class="vd-res">${pl(n,'camisa','camisas')}${s.discount?' · desconto de '+money(s.discount):''}</small></button>`}
 function vVendas(){const k=mesKey(today());const list=S.sales.filter(s=>filtro.vendas==='mes'?mesKey(s.date)===k:filtro.vendas==='pend'?s.status==='Pendente':true).sort((a,b)=>b.date.localeCompare(a.date)||(b.updatedAt-a.updatedAt));
  return `<h1 class="page">Vendas</h1><p class="lead">Cada venda dá baixa no estoque. Excluir uma venda devolve as peças ao estoque.</p>
  <div class="row" style="margin-bottom:12px"><button class="btn main" data-act="nova-venda">${svg('plus',18)} Nova venda</button></div>
@@ -336,7 +337,7 @@ function formVenda(s){const n=!s;s=s?JSON.parse(JSON.stringify(s)):{id:uid(),dat
   <label class="field" id="nvdesc">Desconto no total (R$)<input name="discount" inputmode="decimal" value="${fromCents(s.discount)}"></label>
   <div class="field">4. Pagamento${duas('status',[['Pago','Já pagou'],['Pendente','Vai pagar']],s.status)}</div>
   <details class="nv-mais"${n?'':' open'}><summary>${svg('plus',16)} Forma, canal, data e observação</summary><div>
-  <div class="grid2"><label class="field">Forma<select name="payment">${['Pix','Cartão','Dinheiro','Link de pagamento','Outro'].map(c=>`<option ${c===s.payment?'selected':''}>${c}</option>`).join('')}</select></label><label class="field">Canal<select name="channel">${['Instagram','WhatsApp','Site','Loja / evento','Pré-venda','Outro'].map(c=>`<option ${c===s.channel?'selected':''}>${c}</option>`).join('')}</select></label></div>
+  <div class="grid2"><label class="field">Forma<select name="payment">${['Pix','Cartão','Dinheiro','Link de pagamento','Outro'].map(c=>`<option ${c===s.payment?'selected':''}>${c}</option>`).join('')}</select></label><label class="field">Canal<select name="channel">${['Boca a boca','Instagram','WhatsApp','Site','Loja / evento','Pré-venda','Outro'].map(c=>`<option ${c===s.channel?'selected':''}>${c}</option>`).join('')}</select></label></div>
   <label class="field">Data<input name="date" type="date" value="${s.date}"></label>
   <label class="field">Observação<input name="notes" value="${esc(s.notes||'')}" maxlength="200"></label></div></details>`,
   async f=>{const items=itens();
@@ -362,11 +363,12 @@ function formVenda(s){const n=!s;s=s?JSON.parse(JSON.stringify(s)):{id:uid(),dat
     const it=itens(),t=it.reduce((a,i)=>a+i.qty,0);form.querySelector('#nvn').textContent=t?pl(t,'camisa','camisas'):'Nenhuma camisa';
     form.querySelector('#tot').textContent=money(Math.max(0,it.reduce((a,i)=>a+i.qty*i.price,0)-toCents(form.discount.value)))};
    form.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-    if(d.tam)tam=d.tam;else if(d.modo)modo=d.modo;
+    if(d.tam)tam=d.tam;else if(d.modo){modo=d.modo;if(n&&!canalMexido)form.channel.value=modo==='direto'?'Boca a boca':s.channel}
     else if(d.mais){if(livre(d.mais,tam)<=0){erro.textContent='Sem estoque no tamanho '+tam+'.';return}q.set(ch(d.mais,tam),(q.get(ch(d.mais,tam))||0)+1)}
     else if(d.menos){const z=q.get(ch(d.menos,tam))?tam:SIZES.find(z=>q.get(ch(d.menos,z)));if(z)q.set(ch(d.menos,z),q.get(ch(d.menos,z))-1)}
     else if(d.op){form.elements[d.op].value=d.v;b.parentNode.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});return}
     else return;pinta()});
+   let canalMexido=false;form.channel.addEventListener('change',()=>{canalMexido=true});
    form.discount.addEventListener('input',pinta);pinta()})}
 
 /* ---------- Orçamentos ---------- */
