@@ -313,38 +313,61 @@ function vVendas(){const k=mesKey(today());const list=S.sales.filter(s=>filtro.v
  <div class="row" style="margin-bottom:12px"><button class="btn main" data-act="nova-venda">${svg('plus',18)} Nova venda</button></div>
  <div class="seg">${[['mes','Este mês'],['pend','A receber'],['todas','Todas']].map(([v,l])=>`<button data-seg-vendas="${v}" class="${filtro.vendas===v?'on':''}">${l}</button>`).join('')}</div>
  ${list.length?`<div class="list">${list.map(cartaoVenda).join('')}</div>`:'<div class="empty">Nenhuma venda aqui ainda.</div>'}`}
+// 26/12/2026 (Arnold): lançar venda numa tela só. Escolhe o tamanho uma vez e toca nas fotos.
+// mostra o lado da camisa em que fica o desenho grande
+const fotoEstampa=p=>{const u=p.image||LOGO;return /freedom|todo-mundo/.test(u)?u.replace('-frente.','-costas.'):u};
+const PRECO_DIRETO=8990; // venda boca a boca, no Pix
 function formVenda(s){const n=!s;s=s?JSON.parse(JSON.stringify(s)):{id:uid(),date:today(),client:'',channel:'Instagram',payment:'Pix',status:'Pago',discount:0,items:[],notes:''};
- 
  const original=n?null:JSON.parse(JSON.stringify(s));
- const opts=sel=>S.products.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.name.replace('Oversized ',''))}</option>`).join('');
- const lineHTML=(it,i)=>`<div class="line" data-line="${i}"><select name="l_p">${opts(it.productId)}</select><select name="l_s">${SIZES.map(z=>`<option ${z===it.size?'selected':''}>${z}</option>`).join('')}</select><input name="l_q" type="number" min="1" max="99" value="${it.qty}" inputmode="numeric" aria-label="Quantidade"><button type="button" data-rm-line aria-label="Remover peça">${svg('x',18)}</button></div>`;
- openDlg(n?'Nova venda':'Editar venda',`<div class="grid2"><label class="field">Data<input name="date" type="date" value="${s.date}" required></label><label class="field">Cliente<input name="client" value="${esc(s.client)}" maxlength="80" placeholder="Nome ou @"></label></div>
-  <div class="field">Toque na camisa e no tamanho<div class="picker" id="picker">${S.products.slice().sort((a,b)=>modeloDe(a).localeCompare(modeloDe(b),'pt-BR')||corDe(a).localeCompare(corDe(b))).map(p=>`<button type="button" class="pk" data-pk="${p.id}" title="${esc(p.name)}"><img src="${esc(p.image||LOGO)}" alt="" loading="lazy" onerror="this.src='${LOGO}'"><span>${esc(modeloDe(p))}</span><small><i class="dot" style="background:${CORES[corDe(p)]||'#888'}"></i>${esc(corDe(p))}</small></button>`).join('')}</div><div class="pk-sizes" id="pksizes"><span class="note">Escolha a camisa acima.</span></div></div>
-  <div class="field">Na venda (dá para trocar tamanho e quantidade)<div class="lines" id="lines">${s.items.map(lineHTML).join('')}</div><button type="button" class="btn small" id="addline" style="justify-self:start;margin-top:6px">${svg('plus',16)} Adicionar peça</button></div>
-  <div class="grid2"><label class="field">Canal<select name="channel">${['Instagram','WhatsApp','Site','Loja / evento','Pré-venda','Outro'].map(c=>`<option ${c===s.channel?'selected':''}>${c}</option>`).join('')}</select></label><label class="field">Pagamento<select name="payment">${['Pix','Cartão','Dinheiro','Link de pagamento','Outro'].map(c=>`<option ${c===s.payment?'selected':''}>${c}</option>`).join('')}</select></label></div>
-  <div class="grid2"><label class="field">Situação<select name="status">${['Pago','Pendente'].map(c=>`<option ${c===s.status?'selected':''}>${c}</option>`).join('')}</select></label><label class="field">Desconto (R$)<input name="discount" inputmode="decimal" value="${fromCents(s.discount)}"></label></div>
-  <label class="field">Observação<input name="notes" value="${esc(s.notes||'')}" maxlength="200"></label>
-  <div class="total"><span>Total</span><span id="tot"></span></div>`,
-  async f=>{const items=[...f.querySelectorAll('[data-line]')].map(l=>{const p=prod(l.querySelector('[name=l_p]').value);return {productId:p?.id,size:l.querySelector('[name=l_s]').value,qty:Math.max(1,parseInt(l.querySelector('[name=l_q]').value)||1),price:(original?.items.find(o=>o.productId===p?.id)?.price)??p?.price??0}}).filter(i=>i.productId);
-   if(!items.length)return 'Adicione pelo menos 1 peça.';
+ const ch=(p,z)=>p+'|'+z,q=new Map(),orf=s.items.filter(i=>!prod(i.productId));
+ s.items.filter(i=>prod(i.productId)).forEach(i=>q.set(ch(i.productId,i.size),(q.get(ch(i.productId,i.size))||0)+i.qty));
+ const precoDe=pid=>original?.items.find(o=>o.productId===pid)?.price??prod(pid)?.price??0;
+ const livre=(pid,z)=>(prod(pid)?.stock[z]||0)+(original?original.items.filter(o=>o.productId===pid&&o.size===z).reduce((a,o)=>a+o.qty,0):0)-(q.get(ch(pid,z))||0);
+ const itens=()=>[...q].filter(([,v])=>v>0).map(([k,v])=>{const c=k.lastIndexOf('|'),pid=k.slice(0,c);return {productId:pid,size:k.slice(c+1),qty:v,price:precoDe(pid)}}).concat(orf);
+ const descDireto=()=>itens().reduce((a,i)=>a+Math.max(0,i.price-PRECO_DIRETO)*i.qty,0);
+ const precos=[...new Set((s.items.length?s.items:S.products).map(i=>i.price))],tabela=precos.length===1?money(precos[0]):'Normal';
+ let tam=s.items[0]?.size||'G',modo=!s.discount?'tabela':s.discount===descDireto()?'direto':'outro';
+ const duas=(nome,ops,val)=>`<div class="nv-op" role="group">${ops.map(([v,l])=>`<button type="button" data-op="${nome}" data-v="${esc(v)}" aria-pressed="${v===val}" class="${v===val?'on':''}">${l}</button>`).join('')}</div><input type="hidden" name="${nome}" value="${esc(val)}">`;
+ const pecas=S.products.slice().sort((a,b)=>modeloDe(a).localeCompare(modeloDe(b),'pt-BR')||corDe(a).localeCompare(corDe(b)));
+ openDlg(n?'Nova venda':'Editar venda',`<label class="field">Cliente<input name="client" value="${esc(s.client)}" maxlength="80" placeholder="Nome ou @" autocomplete="off"></label>
+  <div class="field">1. Tamanho<div class="nv-op" id="nvtam">${SIZES.map(z=>`<button type="button" data-tam="${z}">${z}</button>`).join('')}</div></div>
+  <div class="field">2. Toque nas camisas<div class="nv-gr">${pecas.map(p=>`<div class="nv-c" data-c="${p.id}"><button type="button" class="nv-f" data-mais="${p.id}"><span class="nv-ft"><img src="${esc(fotoEstampa(p))}" data-fr="${esc(p.image||LOGO)}" alt="" onerror="const f=this.dataset.fr;this.dataset.fr='${LOGO}';if(f)this.src=f;if(f==='${LOGO}')this.onerror=null"><i class="nv-q"></i></span><b>${esc(modeloDe(p))}</b><small>${esc(corDe(p))}</small><span class="nv-e"></span></button><button type="button" class="nv-m" data-menos="${p.id}" aria-label="Tirar uma ${esc(p.name)}" hidden>${svg('x',14)}</button></div>`).join('')}</div></div>
+  <div class="field">3. Preço de cada<div class="nv-op">${[['tabela',tabela],['direto',money(PRECO_DIRETO)],['outro','Desconto']].map(([v,l])=>`<button type="button" data-modo="${v}">${l}</button>`).join('')}</div></div>
+  <label class="field" id="nvdesc">Desconto no total (R$)<input name="discount" inputmode="decimal" value="${fromCents(s.discount)}"></label>
+  <div class="field">4. Pagamento${duas('status',[['Pago','Já pagou'],['Pendente','Vai pagar']],s.status)}</div>
+  <details class="nv-mais"${n?'':' open'}><summary>${svg('plus',16)} Forma, canal, data e observação</summary><div>
+  <div class="grid2"><label class="field">Forma<select name="payment">${['Pix','Cartão','Dinheiro','Link de pagamento','Outro'].map(c=>`<option ${c===s.payment?'selected':''}>${c}</option>`).join('')}</select></label><label class="field">Canal<select name="channel">${['Instagram','WhatsApp','Site','Loja / evento','Pré-venda','Outro'].map(c=>`<option ${c===s.channel?'selected':''}>${c}</option>`).join('')}</select></label></div>
+  <label class="field">Data<input name="date" type="date" value="${s.date}"></label>
+  <label class="field">Observação<input name="notes" value="${esc(s.notes||'')}" maxlength="200"></label></div></details>`,
+  async f=>{const items=itens();
+   if(!items.length)return 'Toque em pelo menos 1 camisa.';
    // estoque: devolve o que a venda antiga tirou e tira o da nova
    const stock=Object.fromEntries(S.products.map(p=>[p.id,{...p.stock}]));
-   original?.items.forEach(i=>{if(stock[i.productId])stock[i.productId][i.size]+=i.qty});
+   original?.items.forEach(i=>{if(stock[i.productId])stock[i.productId][i.size]=(stock[i.productId][i.size]||0)+i.qty});
    // 12/12/2026: não deixa vender sem estoque (antes perguntava e zerava)
-   for(const i of items){const st=stock[i.productId];st[i.size]=(st[i.size]||0)-i.qty;if(st[i.size]<0){const p=prod(i.productId),tem=st[i.size]+i.qty;return 'Sem estoque: '+p.name.replace('Oversized ','')+' tamanho '+i.size+(tem>0?' (só tem '+pl(tem,'peça','peças')+').':' (acabou).')+' Dê entrada no estoque antes de vender.'}}
+   for(const i of items){const st=stock[i.productId];if(!st)continue;st[i.size]=(st[i.size]||0)-i.qty;if(st[i.size]<0){const p=prod(i.productId),tem=st[i.size]+i.qty;return 'Sem estoque: '+p.name.replace('Oversized ','')+' tamanho '+i.size+(tem>0?' (só tem '+pl(tem,'peça','peças')+').':' (acabou).')+' Dê entrada no estoque antes de vender.'}}
    S.products.forEach(p=>{if(JSON.stringify(p.stock)!==JSON.stringify(stock[p.id]))upsert('products',{...p,stock:stock[p.id]})});
    upsert('sales',{...s,date:f.date.value||today(),client:f.client.value.trim(),channel:f.channel.value,payment:f.payment.value,status:f.status.value,discount:toCents(f.discount.value),notes:f.notes.value.trim(),items});toast(n?'Venda registrada e estoque atualizado.':'Venda atualizada.')},
   n?null:()=>{if(!confirm('Excluir esta venda? As peças voltam para o estoque.'))return false;original.items.forEach(i=>{const p=prod(i.productId);if(p)upsert('products',{...p,stock:{...p.stock,[i.size]:(p.stock[i.size]||0)+i.qty}})});remove('sales',s.id);toast('Venda excluída e peças devolvidas.');return true},
-  form=>{const tot=()=>{const sum=[...form.querySelectorAll('[data-line]')].reduce((a,l)=>{const p=prod(l.querySelector('[name=l_p]').value);return a+(p?p.price*(parseInt(l.querySelector('[name=l_q]').value)||0):0)},0)-toCents(form.discount.value);form.querySelector('#tot').textContent=money(Math.max(0,sum))};
-   const wire=()=>{form.querySelectorAll('[data-rm-line]').forEach(b=>b.onclick=()=>{b.closest('[data-line]').remove();tot()})};
-   form.querySelector('#addline').onclick=()=>{const p=S.products[0];if(!p)return;form.querySelector('#lines').insertAdjacentHTML('beforeend',lineHTML({productId:p.id,size:'M',qty:1},Date.now()));wire();tot()};
-   let pkSel=null;const pkSizes=form.querySelector('#pksizes');
-   form.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{pkSel=prod(b.dataset.pk);form.querySelectorAll('[data-pk]').forEach(x=>x.classList.toggle('on',x===b));
-    pkSizes.innerHTML='<b>'+esc(pkSel.name.replace('Oversized ',''))+'</b>'+SIZES.map(z=>{const q=pkSel.stock[z]||0;return `<button type="button" class="pz ${q?'':'z'}" data-pz="${z}">${z}<small>${q} em estoque</small></button>`}).join('');
-    pkSizes.querySelectorAll('[data-pz]').forEach(zb=>zb.onclick=()=>{const z=zb.dataset.pz;if(!(pkSel.stock[z]>0)&&!original?.items.some(o=>o.productId===pkSel.id&&o.size===z)){toast('Sem estoque no tamanho '+z+'.');return}const ex=[...form.querySelectorAll('[data-line]')].find(l=>l.querySelector('[name=l_p]').value===pkSel.id&&l.querySelector('[name=l_s]').value===z);
-     if(ex){const q=ex.querySelector('[name=l_q]');q.value=(parseInt(q.value)||0)+1}else{form.querySelector('#lines').insertAdjacentHTML('beforeend',lineHTML({productId:pkSel.id,size:z,qty:1},Date.now()));wire()}
-     zb.classList.add('ok');setTimeout(()=>zb.classList.remove('ok'),500);tot()})});
-   form.addEventListener('input',tot);form.addEventListener('change',tot);wire();tot()})}
+  form=>{const foot=form.querySelector('.mf');foot.classList.add('nv-pe');const erro=form.querySelector('#derr');foot.insertAdjacentHTML('afterbegin','<div class="nv-tot"><small id="nvn"></small><b id="tot"></b></div>');foot.prepend(erro);
+   const pinta=()=>{erro.textContent='';
+    if(modo==='tabela')form.discount.value=fromCents(0);else if(modo==='direto')form.discount.value=fromCents(descDireto());
+    form.querySelectorAll('[data-tam]').forEach(b=>{const on=b.dataset.tam===tam;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    form.querySelectorAll('[data-modo]').forEach(b=>{const on=b.dataset.modo===modo;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    form.querySelector('#nvdesc').hidden=modo!=='outro';
+    form.querySelectorAll('[data-c]').forEach(c=>{const pid=c.dataset.c,tem=SIZES.map(z=>[z,q.get(ch(pid,z))||0]).filter(x=>x[1]),l=livre(pid,tam);
+     c.classList.toggle('on',!!tem.length);c.classList.toggle('z',l<=0&&!tem.length);
+     c.querySelector('.nv-q').textContent=tem.map(([z,v])=>v>1?v+z:z).join(' ');
+     c.querySelector('.nv-e').textContent=l>0?'tem '+l+' '+tam:'sem '+tam;c.querySelector('.nv-m').hidden=!tem.length});
+    const it=itens(),t=it.reduce((a,i)=>a+i.qty,0);form.querySelector('#nvn').textContent=t?pl(t,'camisa','camisas'):'Nenhuma camisa';
+    form.querySelector('#tot').textContent=money(Math.max(0,it.reduce((a,i)=>a+i.qty*i.price,0)-toCents(form.discount.value)))};
+   form.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.tam)tam=d.tam;else if(d.modo)modo=d.modo;
+    else if(d.mais){if(livre(d.mais,tam)<=0){erro.textContent='Sem estoque no tamanho '+tam+'.';return}q.set(ch(d.mais,tam),(q.get(ch(d.mais,tam))||0)+1)}
+    else if(d.menos){const z=q.get(ch(d.menos,tam))?tam:SIZES.find(z=>q.get(ch(d.menos,z)));if(z)q.set(ch(d.menos,z),q.get(ch(d.menos,z))-1)}
+    else if(d.op){form.elements[d.op].value=d.v;b.parentNode.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});return}
+    else return;pinta()});
+   form.discount.addEventListener('input',pinta);pinta()})}
 
 /* ---------- Orçamentos ---------- */
 function itemOrc(b){const venc=b.status==='Aberto'&&b.validUntil&&b.validUntil<today();return `<button class="item" data-edit-orc="${b.id}"><span class="grow"><b>${esc(b.title)}</b><small>${esc(b.kind)} · ${esc(b.party||'sem nome')} · ${dataBR(b.date)}</small>${b.validUntil?`<small>${venc?'Venceu':'Válido até'} ${dataBR(b.validUntil)}</small>`:''}</span><span class="end"><b>${money(b.value)}</b><span class="tag ${b.status==='Aprovado'?'ok':b.status==='Recusado'||venc?'bad':'warn'}">${venc?'Vencido':b.status}</span></span></button>`}

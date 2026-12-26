@@ -380,12 +380,25 @@ dialog .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}dialog .grid2>*{min-
 /* 26/12/2026: botão Enviar cobrança nas vendas pendentes */
 .vpix{display:grid;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}.vpix .item,.vpix .item:hover{border:0;border-radius:0;width:100%;background:none!important;box-shadow:none}.vpix .btn{width:auto;margin:0 12px 12px;min-height:46px}@media(min-width:760px){.vpix .btn{justify-self:end;min-width:200px}}
 </style>
-<style id="trava-lateral">html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}</style><style id="regra-tela-fixa">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;overscroll-behavior-x:none}</style></head>
+<style id="trava-lateral">html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}</style><style id="regra-tela-fixa">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;overscroll-behavior-x:none}/* 26/12/2026: lançar venda numa tela só */
+.nv-op{display:flex;gap:6px}.nv-op button{flex:1 1 0;min-width:0;min-height:44px;padding:0 6px;border-radius:12px;border:1px solid var(--line2);background:var(--chao);color:var(--text);font-weight:700;font-size:15px;white-space:nowrap}
+.nv-op button.on{background:var(--ouro2);border-color:var(--ouro2);color:#15110a}html[data-tema=linho] .nv-op button.on{color:#fff}
+.nv-gr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.nv-c{position:relative;min-width:0;display:grid}
+.nv-f{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 4px 7px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);text-align:center;min-width:0}
+.nv-f img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px}.nv-f b{font-size:11px;line-height:1.2;margin-top:3px}.nv-f small{font-size:11px;color:var(--muted);line-height:1.2}.nv-e{font-size:11px;color:var(--muted);margin-top:auto}
+.nv-c.on .nv-f{border-color:var(--ouro2);box-shadow:0 0 0 2px var(--ouro)}.nv-c.z .nv-f{opacity:.45}
+.nv-ft{position:relative;display:block;width:100%}.nv-ft img{display:block}.nv-q{position:absolute;left:0;right:0;bottom:0;margin:auto;width:fit-content;max-width:100%;font-style:normal;padding:2px 8px;border-radius:8px;background:#ecd7a6;color:#15110a;font-weight:800;font-size:13px;line-height:1.2;pointer-events:none}.nv-q:empty{display:none}
+.nv-m{position:absolute;right:-6px;top:-6px;width:44px;height:44px;display:grid;place-items:center;color:#fff}.nv-m[hidden]{display:none}.nv-m::before{content:"";position:absolute;inset:9px;border-radius:50%;background:#15110ae0}.nv-m svg{position:relative}
+.nv-mais summary::-webkit-details-marker{display:none}.nv-mais summary{list-style:none;gap:8px;min-height:44px;display:flex;align-items:center;color:var(--muted);font-size:13px;cursor:pointer}.nv-mais>div{display:grid;gap:12px}.nv-mais[open] summary svg{transform:rotate(45deg)}html:not([data-tema=linho]) .nv-mais input[type=date]{color-scheme:dark}
+.nv-pe{align-items:center}.nv-pe .err{flex:1 0 100%;margin:0}.nv-pe .err:empty{display:none}.nv-pe .right{flex-wrap:nowrap}.nv-tot{display:grid;flex:1 1 105px;line-height:1.2}.nv-tot small{color:var(--muted);font-size:12px}.nv-tot b{font-size:19px;white-space:nowrap}#nvdesc[hidden]{display:none}
+@media(max-width:430px){.nv-pe .btn{padding-inline:14px}}
+@media(max-width:350px){.nv-pe .right [data-close]{display:none}.nv-gr{gap:6px}.nv-f{padding-inline:2px}.nv-f b{font-size:9.5px;letter-spacing:-.02em}.nv-e{font-size:10px;white-space:nowrap}.nv-q{padding-inline:5px;font-size:12px}.nv-mais .grid2{grid-template-columns:minmax(0,1fr)!important}.nv-op button{font-size:14px;padding:0 3px}}
+</style></head>
 <body>
 <div id="app"></div>
 <dialog id="dlg"></dialog>
 <div id="toast" class="toast hidden" role="status"></div>
-<script src="abertura.js?v=6b2f5905"></script>
-<script src="app.js?v=6b2f5905"></script>
+<script src="abertura.js?v=6b2fba59"></script>
+<script src="app.js?v=6b2fba59"></script>
 </body>
 </html>
