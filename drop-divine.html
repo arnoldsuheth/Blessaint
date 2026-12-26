@@ -2016,12 +2016,14 @@
         .pgx-cod { display: block; width: 100%; box-sizing: border-box; font: 12px/1.4 monospace; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(242,237,224,.3); background: #111; color: #F2EDE0; text-overflow: ellipsis; }
         .pgx-copiar { display: block; width: 100%; box-sizing: border-box; min-height: 50px; margin: 10px 0 14px; border: 0; border-radius: 12px; background: #F2EDE0; color: #111; font: inherit; font-size: 13px; font-weight: 800; letter-spacing: 2px; cursor: pointer; }
         .pgx-copiar.foi { background: #2e7d4f; color: #fff; }
-        .pgx-como { margin: 0 0 14px; padding: 0 0 0 20px; text-align: left; font-size: 13px; line-height: 1.7; color: rgba(242,237,224,.85); }
+        .pgx-como { list-style-position: outside; margin: 0 0 14px; padding: 0 0 0 22px; text-align: left; font-size: 13px; line-height: 1.7; color: rgba(242,237,224,.85); }
         .pgx-espera { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 24px; font-size: 13px; font-weight: 700; }
         .pgx-espera i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #C9A45C; animation: pgx-pisca 1.4s infinite; }
         #pgx.acabou .pgx-espera i { animation: none; background: #e8a0a0; } #pgx.acabou .pgx-qr, #pgx.acabou .pgx-cod, #pgx.acabou .pgx-copiar, #pgx.acabou .pgx-como { display: none; }
         .pgx-ate { font-size: 12px; opacity: .65; margin: 4px 0 14px; }
         .pgx-volta { display: block; width: 100%; min-height: 44px; border: 1px solid rgba(242,237,224,.35); border-radius: 12px; background: none; color: #F2EDE0; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; cursor: pointer; }
+        #pgx.acabou .pgx-espera i, #pgx.acabou .pgx-valor { display: none; } .pgx-como li { list-style-position: outside; padding: 0; text-indent: 0; }
+        .pg-pagar.comprar:hover, .pg-pagar.comprar[disabled]:hover { background: #F2EDE0; border-color: #F2EDE0; color: #111; } .pg-pagar.comprar[disabled] { opacity: .8; } .pgx-volta[disabled] { opacity: .7; cursor: wait; }
         @keyframes pgx-pisca { 50% { opacity: .25; } }
         @media (prefers-reduced-motion: reduce) { .pgx-espera i { animation: none; } }
     </style>
@@ -2051,7 +2053,7 @@
             <small class="pg-sub">Pix pelo Mercado Pago · cartão pela InfinitePay</small>
             <a class="pg-whats" id="pg-whats" href="#" target="_blank" rel="noopener">PREFIRO FALAR NO WHATSAPP</a>
             <div id="pgx" hidden>
-                <h4>PAGUE COM PIX</h4>
+                <h4 id="pgx-titulo">PAGUE COM PIX</h4>
                 <p class="pgx-valor" id="pgx-valor"></p>
                 <p class="pgx-num" id="pgx-num"></p>
                 <div class="pgx-qr"><img id="pgx-img" alt="QR Code do Pix"></div>
@@ -2184,7 +2186,7 @@
                 return { cep, r, sub, frete, lista };
             }
             function abrir(nome, preco, tam) {
-                if (nome && pixAgora) { sairDoPix(); guardarPix(null); }
+                if (nome && pixAgora) { $('pg-fundo').classList.add('aberto'); largarPix().then(ok => { if (ok) abrir(nome, preco, tam); }); return; }   /* há um Pix esperando: cancela antes, para ninguém pagar duas vezes */
                 Object.assign(pedido, { nome, preco, tam: tam || '', qtd: 1 }); mostrarSacola(); $('pg-mais').textContent = '+ ADICIONAR OUTRA CAMISA';
                 $('pg-nome').textContent = nome; $('pg-q').textContent = '1'; avisar('', '');
                 document.querySelectorAll('#pg-tams button').forEach(b => b.classList.toggle('ok', b.textContent === pedido.tam));
@@ -2271,7 +2273,7 @@
                 const peca = um ? lista[0].nome : lista.map(i => `${i.qtd}x ${curto(i.nome)} (${i.tam})`).join(' + ');
                 const tams = um ? lista[0].tam : lista.map(i => i.tam).join(' / '), unit = Math.round(sub / qtdTotal * 100) / 100;
                 if (frete) itens.push({ quantity: 1, price: Math.round(frete * 100), description: `Frete ${r.nome} (CEP ${fmt(cep)})` });
-                const nsu = 'BLS-' + Date.now().toString(36).toUpperCase();
+                const novoNsu = () => 'BLS-' + (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)).toUpperCase(); let nsu = novoNsu(), viaPix = comPix;
                 const avisarPlanilha = () => { try { fetch(PLANILHA, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ tipo: 'pedido', nsu, cliente: cliNome, tel: cliTel, peca, tam: tams, qtd: qtdTotal, preco: unit, frete, total: valor, cep: fmt(cep), regiao: r.nome }) }); } catch (e) { } };
                 const btn = $(comPix ? 'pg-pix' : 'pg-pagar'); $('pg-pix').disabled = $('pg-pagar').disabled = true; btn.firstChild.textContent = comPix ? 'GERANDO O PIX...' : 'ABRINDO PAGAMENTO...';
                 const medir = () => {
@@ -2281,10 +2283,17 @@
                 };
                 try {
                     let dados = null, servidor = null;
-                    try {
-                        servidor = await fetch(comPix ? PIX + '/criar' : FUNCAO + '/pagar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: tempo(15000), body: JSON.stringify({ nsu, itens: lista.map(i => ({ nome: curto(i.nome), tam: i.tam, qtd: i.qtd })), cep, nome: cliNome, tel: cliTel, total: Math.round(valor * 100) }) });
-                        dados = await servidor.json();
-                    } catch (e) { servidor = null; }
+                    const pedir = async rota => {
+                        servidor = dados = null;
+                        try {
+                            servidor = await fetch(rota, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: tempo(15000), body: JSON.stringify({ nsu, itens: lista.map(i => ({ nome: curto(i.nome), tam: i.tam, qtd: i.qtd })), cep, nome: cliNome, tel: cliTel, total: Math.round(valor * 100) }) });
+                            dados = await servidor.json();
+                        } catch (e) { servidor = null; }
+                    };
+                    await pedir(viaPix ? PIX + '/criar' : FUNCAO + '/pagar');
+                    if (viaPix && !(servidor && (servidor.status === 409 || servidor.ok && dados && dados.codigo))) {   /* o Pix do site falhou: pedido novo na InfinitePay, que também tem Pix, sempre pelo nosso servidor */
+                        viaPix = false; nsu = novoNsu(); await pedir(FUNCAO + '/pagar');
+                    }
                     if (servidor && servidor.status === 409) {   /* a pré-venda acabou ou o tamanho esgotou enquanto a página estava aberta */
                         const antes = lista[0].preco; usarVenda(dados);
                         if (dados.motivo === 'estoque') {
@@ -2298,11 +2307,11 @@
                         return;
                     }
                     avisarPlanilha();
-                    if (comPix && servidor && servidor.ok && dados && dados.codigo) {
-                        medir(); sacola = lista; pedido.nome = ''; guardar(); liberar(); mostrarPix({ nsu, codigo: dados.codigo, imagem: dados.imagem, total: dados.total, vence: dados.vence });
+                    if (viaPix) {
+                        medir(); sacola = lista; pedido.nome = ''; guardar(); liberar(); mostrarSacola(); mostrarPix({ nsu, codigo: dados.codigo, imagem: dados.imagem, total: dados.total, vence: dados.vence });
                         return;
                     }
-                    if (!servidor || !servidor.ok || !dados || !dados.url) {   /* se o Pix do site falhar, o pagamento abre na InfinitePay, que também tem Pix */   /* servidor fora do ar: caminho antigo, direto na InfinitePay */
+                    if (!servidor || !servidor.ok || !dados || !dados.url) {   /* servidor fora do ar: caminho antigo, direto na InfinitePay */
                         const resp = await fetch('https://api.checkout.infinitepay.io/links', {
                             method: 'POST', headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ handle: HANDLE, order_nsu: nsu, items: itens, redirect_url: location.origin + '/obrigado.html', webhook_url: FUNCAO + '/aviso', customer: { name: cliNome, phone_number: '+55' + cliTel } })
@@ -2321,15 +2330,28 @@
             /* PIX NO SITE: a janela mostra o código, espera cair e leva para a página de obrigado */
             let pixAgora = null, pixRelogio = 0, pixPerguntando = false;
             const guardarPix = v => { try { v ? localStorage.setItem('bls-pix-aberto', JSON.stringify(v)) : localStorage.removeItem('bls-pix-aberto'); } catch (e) { } };
-            function sairDoPix() { clearInterval(pixRelogio); pixAgora = null; $('pgx').hidden = true; $('pgx').classList.remove('acabou'); document.querySelector('.pg-caixa').classList.remove('no-pix'); }
-            function pixAcabou(t) { clearInterval(pixRelogio); guardarPix(null); $('pgx').classList.add('acabou'); $('pgx-status').textContent = t; $('pgx-ate').textContent = 'Se você já pagou, fale com a gente no WhatsApp com o número do pedido.'; }
+            function sairDoPix() { clearInterval(pixRelogio); pixAgora = null; $('pgx').hidden = true; $('pgx').classList.remove('acabou'); $('pgx-titulo').textContent = 'PAGUE COM PIX'; document.querySelector('.pg-caixa').classList.remove('no-pix'); }
+            function pixAcabou(t) { clearInterval(pixRelogio); guardarPix(null); $('pgx').classList.add('acabou'); $('pgx-titulo').textContent = 'PIX VENCIDO'; $('pgx-status').textContent = t; $('pgx-ate').textContent = 'Se você já pagou, fale com a gente no WhatsApp com o número do pedido.'; }
+            function pixPago(nsu) { clearInterval(pixRelogio); pixAgora = null; guardarPix(null); $('pgx-status').textContent = 'Pix recebido'; location.href = '/obrigado.html?order_nsu=' + nsu + '&pix=1'; }
+            /* antes de trocar o pedido: vê se o Pix já foi pago e, se não foi, cancela no Mercado Pago. Só libera quando tiver certeza. */
+            async function largarPix() {
+                const p = pixAgora; if (!p || $('pgx').classList.contains('acabou')) { sairDoPix(); return true; }
+                const b = $('pgx-volta'); if (b.disabled) return false; b.disabled = true; b.textContent = 'SÓ UM INSTANTE...';
+                let d = null;
+                try { d = await (await fetch(PIX + '/cancelar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: tempo(20000), body: JSON.stringify({ nsu: p.nsu }) })).json(); } catch (e) { }
+                b.disabled = false; b.textContent = 'VOLTAR AO PEDIDO';
+                if (pixAgora !== p) return !pixAgora;
+                if (d && d.pago) { pixPago(p.nsu); return false; }
+                if (d && d.status === 'acabou') { sairDoPix(); guardarPix(null); return true; }
+                $('pgx-status').textContent = 'Este Pix ainda vale. Tente voltar de novo em instantes.'; return false;
+            }
             async function olharPix() {
                 const p = pixAgora; if (!p || pixPerguntando || document.hidden) return;
                 pixPerguntando = true;
                 try {
                     const r = await fetch(PIX + '/status?nsu=' + p.nsu, { signal: tempo(9000), cache: 'no-store' }), d = await r.json();
                     if (pixAgora !== p) return;
-                    if (d.pago) { clearInterval(pixRelogio); guardarPix(null); $('pgx-status').textContent = 'Pix recebido'; location.href = '/obrigado.html?order_nsu=' + p.nsu + '&pix=1'; }
+                    if (d.pago) pixPago(p.nsu);
                     else if (d.status === 'acabou') pixAcabou('Este Pix venceu. Volte ao pedido para gerar outro.');
                 } catch (e) { } finally { pixPerguntando = false; }
             }
@@ -2343,7 +2365,7 @@
                 clearInterval(pixRelogio); pixRelogio = setInterval(olharPix, 4000);
             }
             document.addEventListener('visibilitychange', () => { if (!document.hidden) olharPix(); });
-            $('pgx-volta').addEventListener('click', () => { sairDoPix(); guardarPix(null); mostrarSacola(); verEstoque(); conta(); });
+            $('pgx-volta').addEventListener('click', async () => { if (await largarPix()) { mostrarSacola(); verEstoque(); conta(); } });
             $('pgx-copiar').addEventListener('click', async () => {
                 const c = $('pgx-cod'), b = $('pgx-copiar'); let ok = false;
                 try { await navigator.clipboard.writeText(c.value); ok = true; } catch (e) { c.focus(); c.setSelectionRange(0, c.value.length); try { ok = document.execCommand('copy'); } catch (x) { } }
@@ -2351,7 +2373,9 @@
                 setTimeout(() => { b.textContent = 'COPIAR CÓDIGO PIX'; b.classList.remove('foi'); }, 2500);
             });
             /* foi ao app do banco e a página recarregou: a tela do Pix volta sozinha */
-            try { const p = JSON.parse(localStorage.getItem('bls-pix-aberto') || 'null'); if (p && p.nsu && new Date(p.vence) > new Date()) { abrirSacola(); mostrarPix(p); olharPix(); } else guardarPix(null); } catch (e) { }
+            try { const p = JSON.parse(localStorage.getItem('bls-pix-aberto') || 'null'); if (p && p.nsu && new Date(p.vence) > new Date()) { abrirSacola(); mostrarPix(p); olharPix(); }
+                else if (p && p.nsu) fetch(PIX + '/status?nsu=' + p.nsu, { signal: tempo(9000), cache: 'no-store' }).then(r => r.json()).then(d => { if (d.pago) pixPago(p.nsu); else if (d.status === 'acabou') guardarPix(null); }).catch(() => { });   /* venceu com a página fechada: pergunta ao servidor antes de esquecer */
+                else guardarPix(null); } catch (e) { }
         })();
     </script>
 <!-- VOLTAR-BLS: botão voltar nas páginas e dentro das janelas (pedido/tamanho e produto). O voltar do celular também fecha a janela. -->
