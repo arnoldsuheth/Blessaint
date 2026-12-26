@@ -229,8 +229,8 @@ function vInicio(){const k=mesKey(today()),r=mesResumo(k);
  const _h=new Date().getHours();return `<section class="bb-hero"><span class="bb-hero-borda" aria-hidden="true"></span><div class="bb-hero-logo" aria-hidden="true"></div>
  <p class="bb-hero-eyebrow">${_h<12?'Bom dia':_h<18?'Boa tarde':'Boa noite'} · resumo de ${new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</p><h1 class="bb-ola">Olá, Arnold</h1>
  <figure class="bb-verso"><blockquote>“${esc(pv)}”</blockquote><figcaption>${pr}</figcaption></figure></section>
- <div class="grid4"><button class="kpi go" data-go="vendas:mes"><small>Vendido no mês</small><strong>${money(r.rec)}</strong><span>${pl(r.pecas,'peça','peças')} · ${pl(r.vendas.length,'venda','vendas')} ›</span></button>
- <button class="kpi go" data-go="vendas:mes"><small>Lucro do mês</small><strong class="${lm<0?'badc':'okc'}">${money(lm)}</strong><span>vendas − custo das peças ›</span></button>
+ <div class="grid4"><button class="kpi go" data-go="vendas:mes"><small>Vendido no mês</small><strong>${money(r.vendas.reduce((a,v)=>a+saleTotal(v),0))}</strong><span>${pl(r.pecas,'peça','peças')} · ${pl(r.vendas.length,'venda','vendas')} ›</span></button>
+ <button class="kpi go" data-go="vendas:mes"><small>Lucro do mês</small><strong class="${lm<0?'badc':'okc'}">${money(lm)}</strong><span>só do que já foi pago ›</span></button>
  <button class="kpi go" data-go="vendas:pend"><small>A receber</small><strong>${money(aReceber)}</strong><span>vendas pendentes ›</span></button>
  <button class="kpi go" data-go="estoque"><small>Peças em estoque</small><strong>${S.products.reduce((a,p)=>a+totalStock(p),0)}</strong><span>${pl(modelos().length,'modelo','modelos')} · ${pl(S.products.length,'cor','cores')} ›</span></button></div>
  <div class="row" style="margin-top:14px"><button class="btn main" data-act="nova-venda">${svg('plus',18)} Nova venda</button><button class="btn" data-act="entrada-estoque">${svg('box',18)} Entrada de estoque</button></div>
