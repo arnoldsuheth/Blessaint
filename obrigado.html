@@ -1415,7 +1415,7 @@
         <section class="card">
             <h2>PRÓXIMOS PASSOS</h2>
             <ol class="passos">
-                <li class="feito"><i>✓</i><span><b>PAGAMENTO</b>Recebemos seu pedido pela InfinitePay.</span></li>
+                <li class="feito"><i>✓</i><span><b>PAGAMENTO</b><span id="ob-pago">Recebemos seu pedido pela InfinitePay.</span></span></li>
                 <li class="agora"><i>2</i><span><b>ENVIE SEU ENDEREÇO</b>Toque no botão verde e mande o endereço completo no WhatsApp.</span></li>
                 <li><i>3</i><span><b>SEPARAÇÃO E ENVIO</b>Embalamos sua peça e te passamos o prazo e o código de rastreio.</span></li>
             </ol>
@@ -1429,6 +1429,7 @@
         (function () { const q = new URLSearchParams(location.search), n = q.get('order_nsu'), r = q.get('receipt_url');
             if (n && q.get('transaction_nsu')) try { fetch('https://script.google.com/macros/s/AKfycbyfUatQCAJ3q9PK5TKXJ7L59So5RMLmdkBOHNCqNHu9PpnOhHDe7HJKtPQ6A1H9OLAW/exec', { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ tipo: 'retorno', nsu: n, transaction_nsu: q.get('transaction_nsu'), slug: q.get('slug'), receipt_url: r }) });
                 fetch('https://mgqwzaizkllkqqqbbcna.supabase.co/functions/v1/bls-loja/confirmar', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nsu: n, transaction_nsu: q.get('transaction_nsu'), slug: q.get('slug') }) }).catch(() => { }); } catch (e) { }
+            if (q.get('pix')) document.getElementById('ob-pago').textContent = 'Recebemos o seu Pix.';
             if (n) document.getElementById('ob-num').textContent = 'PEDIDO ' + n.replace(/[^\w-]/g, '');
             const w = document.getElementById('ob-whats'); if (n && w) w.href = 'https://wa.me/5527999998911?text=' + encodeURIComponent('Olá! Acabei de fazer o pedido ' + n.replace(/[^\w-]/g, '') + ' no site.\nMeu endereço completo (rua, número, complemento, bairro, cidade, CEP):\n');
             let p = null; try { p = JSON.parse(sessionStorage.getItem('bls-ultimo-pedido') || 'null'); } catch (e) { }
@@ -1444,7 +1445,7 @@
                 if (r && /^https:\/\//.test(r)) h += '<div class="linha"><a href="' + encodeURI(r) + '" target="_blank" rel="noopener" style="color:inherit;opacity:.75">Ver comprovante</a><span></span></div>';
                 document.getElementById('ob-itens').innerHTML = h; document.getElementById('ob-resumo').hidden = false;
             }
-            if (n && q.get('transaction_nsu')) try { localStorage.removeItem('bls-sacola-2'); } catch (e) { }   /* pago: esvazia a sacola */
+            if (n && (q.get('transaction_nsu') || q.get('pix'))) try { localStorage.removeItem('bls-sacola-2'); } catch (e) { }   /* pago: esvazia a sacola */
             const valor = p && p.nsu === n ? p.valor : undefined;
             function registrar() {
                 if (!n || window.__blsCompra) return;

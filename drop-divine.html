@@ -1952,7 +1952,7 @@
     </script>
 
 
-    <!-- PAGAMENTO-BLS: InfinitePay (Pix ou cartao) + WhatsApp -->
+    <!-- PAGAMENTO-BLS: Pix no site (Mercado Pago), cartao (InfinitePay) e WhatsApp -->
     <style id="pagar-bls-css">
         .pg-fundo { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.72); display: none; align-items: center; justify-content: center; padding: 16px; }
         .pg-fundo.aberto { display: flex; }
@@ -2003,6 +2003,27 @@
         .pg-caixa { box-sizing: border-box; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); }
         .pg-sub { display: block; text-align: center; font-size: 12px; color: rgba(242,237,224,.6); margin: 8px 0 14px; }
         .pg-whats { display: block; text-align: center; padding: 12px; border-radius: 12px; border: 1px solid rgba(242,237,224,.35); color: #F2EDE0; text-decoration: none; font-weight: 700; letter-spacing: 2px; font-size: 13px; }
+        /* PIX NO SITE (26/12/2026): código e QR na própria janela, pela conta do Mercado Pago da marca */
+        .pg-pagar.pg-pix.comprar { background: #F2EDE0; color: #111; border-color: #F2EDE0; min-height: 50px; }
+        .pg-pagar.pg-pix svg { width: 18px; height: 18px; flex: none; }
+        .pg-caixa.no-pix > :not(.pg-fechar):not(#pgx):not(.bls-voltar-j) { display: none !important; }
+        #pgx { text-align: center; } #pgx[hidden] { display: none; }
+        #pgx h4 { text-align: center; }
+        .pgx-valor { font-size: 30px; font-weight: 800; color: #C9A45C; margin: 10px 0 2px; }
+        .pgx-num { font-size: 12px; opacity: .65; margin: 0 0 14px; }
+        .pgx-qr { width: 208px; height: 208px; margin: 0 auto 14px; padding: 10px; border-radius: 14px; background: #fff; box-sizing: content-box; }
+        .pgx-qr img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+        .pgx-cod { display: block; width: 100%; box-sizing: border-box; font: 12px/1.4 monospace; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(242,237,224,.3); background: #111; color: #F2EDE0; text-overflow: ellipsis; }
+        .pgx-copiar { display: block; width: 100%; box-sizing: border-box; min-height: 50px; margin: 10px 0 14px; border: 0; border-radius: 12px; background: #F2EDE0; color: #111; font: inherit; font-size: 13px; font-weight: 800; letter-spacing: 2px; cursor: pointer; }
+        .pgx-copiar.foi { background: #2e7d4f; color: #fff; }
+        .pgx-como { margin: 0 0 14px; padding: 0 0 0 20px; text-align: left; font-size: 13px; line-height: 1.7; color: rgba(242,237,224,.85); }
+        .pgx-espera { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 24px; font-size: 13px; font-weight: 700; }
+        .pgx-espera i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #C9A45C; animation: pgx-pisca 1.4s infinite; }
+        #pgx.acabou .pgx-espera i { animation: none; background: #e8a0a0; } #pgx.acabou .pgx-qr, #pgx.acabou .pgx-cod, #pgx.acabou .pgx-copiar, #pgx.acabou .pgx-como { display: none; }
+        .pgx-ate { font-size: 12px; opacity: .65; margin: 4px 0 14px; }
+        .pgx-volta { display: block; width: 100%; min-height: 44px; border: 1px solid rgba(242,237,224,.35); border-radius: 12px; background: none; color: #F2EDE0; font: inherit; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; cursor: pointer; }
+        @keyframes pgx-pisca { 50% { opacity: .25; } }
+        @media (prefers-reduced-motion: reduce) { .pgx-espera i { animation: none; } }
     </style>
     <div class="pg-fundo" id="pg-fundo" role="dialog" aria-modal="true" aria-labelledby="pg-nome">
         <div class="pg-caixa">
@@ -2025,9 +2046,22 @@
             <input class="pg-cep" id="pg-tel" inputmode="tel" autocomplete="tel-national" maxlength="15" placeholder="(27) 99999-9999">
             <div class="pg-soma" id="pg-soma"></div>
             <p class="pg-aviso" id="pg-aviso"></p>
-            <button class="pg-pagar comprar" id="pg-pagar" type="button"><span>PAGAR AGORA</span><svg class="carrinho" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg></button>
-            <small class="pg-sub">Pix ou cartão · pagamento seguro pela InfinitePay</small>
+            <button class="pg-pagar pg-pix comprar" id="pg-pix" type="button"><span>PAGAR COM PIX</span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2"/></svg></button>
+            <button class="pg-pagar comprar" id="pg-pagar" type="button"><span>PAGAR COM CARTÃO</span><svg class="carrinho" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3" fill="currentColor"/><circle cx="17" cy="20" r="1.3" fill="currentColor"/></svg></button>
+            <small class="pg-sub">Pix pelo Mercado Pago · cartão pela InfinitePay</small>
             <a class="pg-whats" id="pg-whats" href="#" target="_blank" rel="noopener">PREFIRO FALAR NO WHATSAPP</a>
+            <div id="pgx" hidden>
+                <h4>PAGUE COM PIX</h4>
+                <p class="pgx-valor" id="pgx-valor"></p>
+                <p class="pgx-num" id="pgx-num"></p>
+                <div class="pgx-qr"><img id="pgx-img" alt="QR Code do Pix"></div>
+                <input class="pgx-cod" id="pgx-cod" readonly aria-label="Código Pix copia e cola">
+                <button class="pgx-copiar" id="pgx-copiar" type="button">COPIAR CÓDIGO PIX</button>
+                <ol class="pgx-como"><li>Abra o app do seu banco.</li><li>Escolha Pix e depois Copia e cola, ou leia o QR Code.</li><li>Confirme. Esta tela avisa sozinha quando o Pix cair.</li></ol>
+                <p class="pgx-espera" role="status"><i></i><span id="pgx-status">Esperando o pagamento</span></p>
+                <p class="pgx-ate" id="pgx-ate"></p>
+                <button class="pgx-volta" id="pgx-volta" type="button">VOLTAR AO PEDIDO</button>
+            </div>
         </div>
     </div>
     <script id="peca-direta">
@@ -2049,7 +2083,7 @@
             if (window.pagarBLS) return; window.pagarBLS = true;
             const HANDLE = 'blessaint', WHATS = '5527999998911', GRATIS = 250;
             const PLANILHA = 'https://script.google.com/macros/s/AKfycbyfUatQCAJ3q9PK5TKXJ7L59So5RMLmdkBOHNCqNHu9PpnOhHDe7HJKtPQ6A1H9OLAW/exec'; /* Vendas BLESSAINT (Google Sheets) */
-            const FUNCAO = 'https://mgqwzaizkllkqqqbbcna.supabase.co/functions/v1/bls-loja'; /* trava da pré-venda: conta as camisas pagas e diz o preço */
+            const FUNCAO = 'https://mgqwzaizkllkqqqbbcna.supabase.co/functions/v1/bls-loja', PIX = 'https://mgqwzaizkllkqqqbbcna.supabase.co/functions/v1/bls-pix'; /* trava da pré-venda: conta as camisas pagas e diz o preço */
             const real = v => 'R$ ' + v.toFixed(2).replace('.', ',');
             const so = v => (v || '').replace(/\D/g, '').slice(0, 8);
             const fmt = v => { const d = so(v); return d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d; };
@@ -2150,17 +2184,19 @@
                 return { cep, r, sub, frete, lista };
             }
             function abrir(nome, preco, tam) {
+                if (nome && pixAgora) { sairDoPix(); guardarPix(null); }
                 Object.assign(pedido, { nome, preco, tam: tam || '', qtd: 1 }); mostrarSacola(); $('pg-mais').textContent = '+ ADICIONAR OUTRA CAMISA';
                 $('pg-nome').textContent = nome; $('pg-q').textContent = '1'; avisar('', '');
                 document.querySelectorAll('#pg-tams button').forEach(b => b.classList.toggle('ok', b.textContent === pedido.tam));
                 $('pg-cep').value = fmt(ler());
                 const cli = lerCli(); if (cli.nome && !$('pg-cli').value) $('pg-cli').value = cli.nome; if (cli.tel && !$('pg-tel').value) $('pg-tel').value = cli.tel;
-                $('pg-pagar').disabled = false; $('pg-pagar').firstChild.textContent = 'PAGAR AGORA';
+                liberar();
                 verEstoque(); conta(); $('pg-fundo').classList.add('aberto');
                 estoqueOk.then(() => { verEstoque(); conta(); });
                 if (nome && window.fbq) fbq('track', 'AddToCart', { content_name: nome, currency: 'BRL', value: preco });
             }
-            const fechar = () => $('pg-fundo').classList.remove('aberto');
+            const fechar = () => { $('pg-fundo').classList.remove('aberto'); if ($('pgx').classList.contains('acabou')) sairDoPix(); };   /* fechou com o Pix esperando: continua esperando, e a sacola abre nele */
+            function liberar() { $('pg-pix').disabled = $('pg-pagar').disabled = false; $('pg-pix').firstChild.textContent = 'PAGAR COM PIX'; $('pg-pagar').firstChild.textContent = 'PAGAR COM CARTÃO'; }
             /* a sacola abre a mesma janela, só com a lista */
             function abrirSacola() { abrir('', 0, ''); }
             $('bls-sacola').addEventListener('click', abrirSacola);
@@ -2184,7 +2220,7 @@
                 sacola = sacola.map(i => ({ ...i, qtd: Math.min(i.qtd, doEstoque(i.nome, i.tam)) })).filter(i => i.qtd > 0); guardar(); mostrarSacola();
             });
             /* voltou da tela de pagamento: o botão volta a funcionar */
-            window.addEventListener('pageshow', e => { if (!e.persisted) return; try { if (!localStorage.getItem('bls-sacola-2')) sacola = []; } catch (x) { } $('pg-pagar').disabled = false; $('pg-pagar').firstChild.textContent = 'PAGAR AGORA'; mostrarSacola(); if (!sacola.length && !pedido.nome) fechar(); else conta(); });
+            window.addEventListener('pageshow', e => { if (!e.persisted) return; try { if (!localStorage.getItem('bls-sacola-2')) sacola = []; } catch (x) { } liberar(); mostrarSacola(); if (!sacola.length && !pedido.nome) fechar(); else conta(); });
             mostrarSacola();
 
             document.addEventListener('click', e => {
@@ -2218,7 +2254,9 @@
             $('pg-tel').addEventListener('input', e => { e.target.value = telFmt(e.target.value); gravarCli(); conta(); });
             $('pg-cep').addEventListener('input', e => { e.target.value = fmt(e.target.value); const c = so(e.target.value); if (c.length === 8) gravar(c); conta(); });
 
-            $('pg-pagar').addEventListener('click', async () => {
+            $('pg-pix').addEventListener('click', () => pagar(true));
+            $('pg-pagar').addEventListener('click', () => pagar(false));
+            async function pagar(comPix) {
                 const { cep, r, sub, frete, lista } = conta();
                 if (!lista.length) { fechar(); return; }
                 if (pedido.nome && !pedido.tam) { avisar('tam', 'Escolha o tamanho.'); return; }
@@ -2235,11 +2273,16 @@
                 if (frete) itens.push({ quantity: 1, price: Math.round(frete * 100), description: `Frete ${r.nome} (CEP ${fmt(cep)})` });
                 const nsu = 'BLS-' + Date.now().toString(36).toUpperCase();
                 const avisarPlanilha = () => { try { fetch(PLANILHA, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ tipo: 'pedido', nsu, cliente: cliNome, tel: cliTel, peca, tam: tams, qtd: qtdTotal, preco: unit, frete, total: valor, cep: fmt(cep), regiao: r.nome }) }); } catch (e) { } };
-                const btn = $('pg-pagar'); btn.disabled = true; btn.firstChild.textContent = 'ABRINDO PAGAMENTO...';
+                const btn = $(comPix ? 'pg-pix' : 'pg-pagar'); $('pg-pix').disabled = $('pg-pagar').disabled = true; btn.firstChild.textContent = comPix ? 'GERANDO O PIX...' : 'ABRINDO PAGAMENTO...';
+                const medir = () => {
+                    if (window.gtag) gtag('event', 'begin_checkout', { currency: 'BRL', value: valor });
+                    if (window.fbq) fbq('track', 'InitiateCheckout', { content_name: peca, currency: 'BRL', value: valor, num_items: qtdTotal }, { eventID: nsu + '-ic' });
+                    try { sessionStorage.setItem('bls-ultimo-pedido', JSON.stringify({ nsu, valor, nome: peca, qtd: qtdTotal, tam: tams, itens: lista, frete, cliente: cliNome.split(' ')[0] })); } catch (e) { }
+                };
                 try {
                     let dados = null, servidor = null;
                     try {
-                        servidor = await fetch(FUNCAO + '/pagar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: tempo(15000), body: JSON.stringify({ nsu, itens: lista.map(i => ({ nome: curto(i.nome), tam: i.tam, qtd: i.qtd })), cep, nome: cliNome, tel: cliTel, total: Math.round(valor * 100) }) });
+                        servidor = await fetch(comPix ? PIX + '/criar' : FUNCAO + '/pagar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: tempo(15000), body: JSON.stringify({ nsu, itens: lista.map(i => ({ nome: curto(i.nome), tam: i.tam, qtd: i.qtd })), cep, nome: cliNome, tel: cliTel, total: Math.round(valor * 100) }) });
                         dados = await servidor.json();
                     } catch (e) { servidor = null; }
                     if (servidor && servidor.status === 409) {   /* a pré-venda acabou ou o tamanho esgotou enquanto a página estava aberta */
@@ -2249,13 +2292,17 @@
                             if (pedido.nome && curto(pedido.nome) === dados.nome && pedido.tam === dados.tam && tem(pedido.tam) < pedido.qtd) { pedido.qtd = Math.max(1, tem(pedido.tam)); $('pg-q').textContent = pedido.qtd; }
                             guardar();
                         }
-                        mostrarSacola(); verEstoque(); conta(); btn.disabled = false; btn.firstChild.textContent = 'PAGAR AGORA';
+                        mostrarSacola(); verEstoque(); conta(); liberar();
                         avisar('venda', dados.motivo === 'estoque' ? (dados.resta ? 'Restam só ' + dados.resta + ' de ' + dados.nome + ' no tamanho ' + dados.tam + '. Ajustamos o pedido: confira e toque em pagar.' : dados.nome + ' no tamanho ' + dados.tam + ' acabou de esgotar. Escolha outro tamanho.')
                             : !dados.pre && antes * 100 < dados.preco ? 'As camisas da pré-venda acabaram. O valor agora é ' + real(dados.preco / 100) + '. Confira o total e toque em pagar.' : 'O valor foi atualizado. Confira o total e toque em pagar.');
                         return;
                     }
                     avisarPlanilha();
-                    if (!servidor || !servidor.ok || !dados || !dados.url) {   /* servidor fora do ar: caminho antigo, direto na InfinitePay */
+                    if (comPix && servidor && servidor.ok && dados && dados.codigo) {
+                        medir(); sacola = lista; pedido.nome = ''; guardar(); liberar(); mostrarPix({ nsu, codigo: dados.codigo, imagem: dados.imagem, total: dados.total, vence: dados.vence });
+                        return;
+                    }
+                    if (!servidor || !servidor.ok || !dados || !dados.url) {   /* se o Pix do site falhar, o pagamento abre na InfinitePay, que também tem Pix */   /* servidor fora do ar: caminho antigo, direto na InfinitePay */
                         const resp = await fetch('https://api.checkout.infinitepay.io/links', {
                             method: 'POST', headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ handle: HANDLE, order_nsu: nsu, items: itens, redirect_url: location.origin + '/obrigado.html', webhook_url: FUNCAO + '/aviso', customer: { name: cliNome, phone_number: '+55' + cliTel } })
@@ -2263,16 +2310,48 @@
                         dados = await resp.json();
                     }
                     if (!dados.url) throw new Error(dados.message || 'sem link');
-                    if (window.gtag) gtag('event', 'begin_checkout', { currency: 'BRL', value: valor });
-                    if (window.fbq) fbq('track', 'InitiateCheckout', { content_name: peca, currency: 'BRL', value: valor, num_items: qtdTotal }, { eventID: nsu + '-ic' });
-                    try { sessionStorage.setItem('bls-ultimo-pedido', JSON.stringify({ nsu, valor, nome: peca, qtd: qtdTotal, tam: tams, itens: lista, frete, cliente: cliNome.split(' ')[0] })); } catch (e) { }
+                    medir();
                     sacola = lista; pedido.nome = ''; guardar();   /* se voltar sem pagar, nada se perde */
                     location.href = dados.url;
                 } catch (err) {
-                    btn.disabled = false; btn.firstChild.textContent = 'PAGAR AGORA';
+                    liberar();
                     avisar('pagamento', 'Não conseguimos abrir o pagamento agora. Toque em WhatsApp que finalizamos por lá.');
                 }
+            }
+            /* PIX NO SITE: a janela mostra o código, espera cair e leva para a página de obrigado */
+            let pixAgora = null, pixRelogio = 0, pixPerguntando = false;
+            const guardarPix = v => { try { v ? localStorage.setItem('bls-pix-aberto', JSON.stringify(v)) : localStorage.removeItem('bls-pix-aberto'); } catch (e) { } };
+            function sairDoPix() { clearInterval(pixRelogio); pixAgora = null; $('pgx').hidden = true; $('pgx').classList.remove('acabou'); document.querySelector('.pg-caixa').classList.remove('no-pix'); }
+            function pixAcabou(t) { clearInterval(pixRelogio); guardarPix(null); $('pgx').classList.add('acabou'); $('pgx-status').textContent = t; $('pgx-ate').textContent = 'Se você já pagou, fale com a gente no WhatsApp com o número do pedido.'; }
+            async function olharPix() {
+                const p = pixAgora; if (!p || pixPerguntando || document.hidden) return;
+                pixPerguntando = true;
+                try {
+                    const r = await fetch(PIX + '/status?nsu=' + p.nsu, { signal: tempo(9000), cache: 'no-store' }), d = await r.json();
+                    if (pixAgora !== p) return;
+                    if (d.pago) { clearInterval(pixRelogio); guardarPix(null); $('pgx-status').textContent = 'Pix recebido'; location.href = '/obrigado.html?order_nsu=' + p.nsu + '&pix=1'; }
+                    else if (d.status === 'acabou') pixAcabou('Este Pix venceu. Volte ao pedido para gerar outro.');
+                } catch (e) { } finally { pixPerguntando = false; }
+            }
+            function mostrarPix(p) {
+                pixAgora = p; guardarPix(p); $('pgx').classList.remove('acabou');
+                $('pgx-valor').textContent = real(p.total / 100); $('pgx-num').textContent = 'Pedido ' + p.nsu;
+                $('pgx-img').src = 'data:image/png;base64,' + p.imagem; $('pgx-cod').value = p.codigo; $('pgx-copiar').textContent = 'COPIAR CÓDIGO PIX'; $('pgx-copiar').classList.remove('foi');
+                $('pgx-status').textContent = 'Esperando o pagamento';
+                $('pgx-ate').textContent = 'Vale até às ' + new Date(p.vence).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '.';
+                $('pgx').hidden = false; document.querySelector('.pg-caixa').classList.add('no-pix'); document.querySelector('.pg-caixa').scrollTop = 0; $('pg-fundo').classList.add('aberto');
+                clearInterval(pixRelogio); pixRelogio = setInterval(olharPix, 4000);
+            }
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) olharPix(); });
+            $('pgx-volta').addEventListener('click', () => { sairDoPix(); guardarPix(null); mostrarSacola(); verEstoque(); conta(); });
+            $('pgx-copiar').addEventListener('click', async () => {
+                const c = $('pgx-cod'), b = $('pgx-copiar'); let ok = false;
+                try { await navigator.clipboard.writeText(c.value); ok = true; } catch (e) { c.focus(); c.setSelectionRange(0, c.value.length); try { ok = document.execCommand('copy'); } catch (x) { } }
+                b.textContent = ok ? 'CÓDIGO COPIADO' : 'SEGURE O CÓDIGO PARA COPIAR'; b.classList.toggle('foi', ok);
+                setTimeout(() => { b.textContent = 'COPIAR CÓDIGO PIX'; b.classList.remove('foi'); }, 2500);
             });
+            /* foi ao app do banco e a página recarregou: a tela do Pix volta sozinha */
+            try { const p = JSON.parse(localStorage.getItem('bls-pix-aberto') || 'null'); if (p && p.nsu && new Date(p.vence) > new Date()) { abrirSacola(); mostrarPix(p); olharPix(); } else guardarPix(null); } catch (e) { }
         })();
     </script>
 <!-- VOLTAR-BLS: botão voltar nas páginas e dentro das janelas (pedido/tamanho e produto). O voltar do celular também fecha a janela. -->
