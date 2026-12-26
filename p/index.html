@@ -1,0 +1,12 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seu pedido BLESSAINT</title>
+<meta property="og:title" content="Seu pedido BLESSAINT"><meta property="og:description" content="Toque para ver o total e copiar o Pix.">
+<meta property="og:image" content="https://www.blessaint.com.br/pix/cartao-camisas.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<style>html{background:#0b0b0b}</style>
+<script>
+// link curto do painel: ?nome.peças.total.semDesconto.id  (ex.: Ademir.fpG-fbM2.53940.65940.A1B2C3D4; fbM2 = 2 da Freedom Bege no M)
+(function(){var a=location.search.slice(1).split('&')[0].split('.'),n='';try{n=decodeURIComponent(a[0]||'')}catch(e){}
+var ps=(a[1]||'').split('-').filter(Boolean),q=0;ps.forEach(function(x){q+=parseInt((/\d+$/.exec(x)||['1'])[0],10)});
+location.replace('../pix/?'+new URLSearchParams({n:n,r:q?q+(q===1?' camisa':' camisas'):'Pedido',v:a[2]||'',de:a[3]||'',p:ps.join(','),id:'BLS'+(a[4]||'')}))})()
+</script></head><body></body></html>

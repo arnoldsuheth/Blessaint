@@ -4,10 +4,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b0b0b">
-<title>Pagamento | BLESSAINT</title>
-<meta property="og:title" content="Pagamento | BLESSAINT">
-<meta property="og:description" content="Toque para ver o valor e copiar o código Pix.">
-<meta property="og:image" content="https://www.blessaint.com.br/pix/cartao.png">
+<title>Seu pedido BLESSAINT</title>
+<meta property="og:title" content="Seu pedido BLESSAINT">
+<meta property="og:description" content="Toque para ver o total e copiar o Pix.">
+<meta property="og:image" content="https://www.blessaint.com.br/pix/cartao-camisas.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -57,7 +57,10 @@ body{min-height:100vh;font-family:Montserrat,system-ui,-apple-system,"Segoe UI",
 @media (max-width:360px){.topo b{font-size:19px}.lin{padding:16px 18px}.para{margin:0 18px 4px}.acoes{padding:16px 18px 20px}.bt{gap:10px;padding-right:14px}.bt .ic{width:38px;height:38px}
  .bt b{font-size:16px;white-space:nowrap}.bt small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ja::after,.qrb::after{font-size:22px}.bt .tx{flex:1}.tot b{font-size:28px}}
 .topo img{width:210px;height:auto;display:block}.topo span{margin-top:8px;font-size:14px}
-html,body{overflow-x:clip}.fotos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:14px 22px;border-bottom:1.5px dashed var(--ln)}.fotos img{width:100%;aspect-ratio:1/1.15;object-fit:cover;border-radius:8px;display:block}
+html,body{overflow-x:clip}.fotos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;padding:16px 22px;border-bottom:1.5px dashed var(--ln)}.fotos figure{margin:0;min-width:0}.fotos .ft{position:relative;display:block}.fotos img{width:100%;aspect-ratio:1/1.1;object-fit:cover;border-radius:10px;display:block}
+.fotos .ft b{position:absolute;right:6px;bottom:6px;min-width:30px;height:30px;padding:0 7px;border-radius:15px;background:#f2ede0;color:#0b0b0b;font-size:15px;font-weight:800;display:grid;place-items:center;box-shadow:0 2px 8px #0008}.fotos .ft i{position:absolute;left:6px;bottom:6px;height:30px;padding:0 9px;border-radius:15px;background:#0b0b0bcc;color:#f2ede0;font-style:normal;font-weight:700;font-size:14px;display:grid;place-items:center}
+.fotos .sf{display:block;aspect-ratio:1/1.1;border-radius:10px;background:#26241f url(../img/cruz-branca.png) center/28% no-repeat}
+.fotos figcaption{font-size:13px;line-height:1.25;text-align:center;margin-top:7px;color:var(--tx)}
 .sub{padding:12px 22px 0;border:0;font-size:15px}.sub b{font-weight:600}
 </style></head><body><div class="w">
 <div class="topo"><img src="../img/logo-blessaint-branco.png" alt="BLESSAINT"><span>Pagamento</span></div>
@@ -95,7 +98,8 @@ const id=(q.get('id')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,25);
 if(!(cent>0)){c.innerHTML='<p class="erro"><b>Este link está incompleto.</b>Peça um link novo para a BLESSAINT. Não faça o Pix sem conferir o valor.</p>';return}
 // p = códigos das camisas; de = valor sem desconto, em centavos
 const FOTO={fp:['Freedom Preta','street-freedom-preta-costas'],fb:['Freedom Bege Escuro','street-freedom-bege-costas'],fr:['Freedom Branca','street-freedom-branca-costas'],fo:['Freedom Off White','street-freedom-offwhite-costas'],af:['Another in the Fire','street-another-in-the-fire-preta-frente'],tm:['Você Não É Todo Mundo','street-voce-nao-e-todo-mundo-offwhite-costas'],nu:['Nuvens','street-nuvem-branca-costas'],bb:['Blessaint Bege Escuro','street-blessaint-bege-frente']};
-const pecas=(q.get('p')||'').split(',').filter(k=>Object.hasOwn(FOTO,k)).slice(0,12),des=q.get('de')||'',cheio=/^\d{1,9}$/.test(des)?parseInt(des,10):0,rs=n=>'R$ '+(n/100).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+// cada peça = código + tamanho + quantidade: fpG, fpM2 (sem número = 1)
+const pecas=(q.get('p')||'').split(',').map(k=>/^([a-z]{2})(GG|G|M|P)?(\d{1,2})?$/.exec(k)).filter(m=>m&&(m[1]==='xx'||Object.hasOwn(FOTO,m[1]))).slice(0,30).map(m=>({f:FOTO[m[1]]||['Outra camisa',''],t:m[2]||'',n:+m[3]||1})),des=q.get('de')||'',cheio=/^\d{1,9}$/.test(des)?parseInt(des,10):0,rs=n=>'R$ '+(n/100).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const valor=(cent/100).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const dm=/^(\d{4})-(\d{2})-(\d{2})$/.exec(venc),dt=dm?new Date(Date.UTC(+dm[1],+dm[2]-1,+dm[3])):null,dv=dt&&dt.getUTCMonth()===+dm[2]-1&&dt.getUTCDate()===+dm[3]?dm[3]+'/'+dm[2]+'/'+dm[1]:'';
 const OK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
@@ -103,8 +107,8 @@ const OK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="cu
 const PIX='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#32BCAD" d="M5.283 18.36a3.5 3.5 0 0 0 2.493-1.032l3.6-3.6a.684.684 0 0 1 .946 0l3.613 3.613a3.5 3.5 0 0 0 2.493 1.032h.71l-4.56 4.56a3.647 3.647 0 0 1-5.156 0L4.85 18.36ZM18.428 5.627a3.5 3.5 0 0 0-2.493 1.032l-3.613 3.614a.67.67 0 0 1-.946 0l-3.6-3.6A3.5 3.5 0 0 0 5.283 5.64h-.434l4.573-4.572a3.646 3.646 0 0 1 5.156 0l4.559 4.559ZM1.068 9.422 3.79 6.699h1.492a2.48 2.48 0 0 1 1.744.722l3.6 3.6a1.73 1.73 0 0 0 2.443 0l3.614-3.613a2.48 2.48 0 0 1 1.744-.723h1.767l2.737 2.737a3.646 3.646 0 0 1 0 5.156l-2.736 2.736h-1.768a2.48 2.48 0 0 1-1.744-.722l-3.613-3.613a1.77 1.77 0 0 0-2.444 0l-3.6 3.6a2.48 2.48 0 0 1-1.744.722H3.791l-2.723-2.723a3.646 3.646 0 0 1 0-5.156"/></svg>';
 const codigo=brcode('+5527999998911','ARNOLD SUHETH','VITORIA',cent/100,id||'***');
 const zap='https://wa.me/5527999998911?text='+encodeURIComponent('Oi! Já fiz o Pix de R$ '+valor+' da BLESSAINT ('+ref+'). Segue o comprovante.');
-c.innerHTML='<div class="lin cab"><div><span class="tt">'+esc(ref)+'</span>'+(nome?'<small>'+esc(nome)+'</small>':'')+'</div></div>'+
- (pecas.length?'<div class="fotos">'+pecas.map(k=>'<img src="../img/'+FOTO[k][1]+'.jpg" alt="'+FOTO[k][0]+'">').join('')+'</div>':'')+
+c.innerHTML='<div class="lin cab"><div><span class="tt">'+esc(ref)+'</span>'+(nome?'<small>Cliente: '+esc(nome)+'</small>':'')+'</div></div>'+
+ (pecas.length?'<div class="fotos">'+pecas.map(k=>'<figure><span class="ft">'+(k.f[1]?'<img src="../img/'+k.f[1]+'.jpg" alt="">':'<span class="sf"></span>')+(k.t?'<b>'+k.t+'</b>':'')+(k.n>1?'<i>'+k.n+'x</i>':'')+'</span><figcaption>'+k.f[0]+'</figcaption></figure>').join('')+'</div>':'')+
  (dv?'<div class="lin"><span>Vencimento</span><b>'+dv+'</b></div>':'')+
  '<div class="lin"><span>Pagar com</span><span class="pix">'+PIX+'Pix</span></div>'+
  (cheio>cent?'<div class="lin sub"><span>Valor</span><b>'+rs(cheio)+'</b></div><div class="lin sub"><span>Desconto</span><b>- '+rs(cheio-cent)+'</b></div>':'')+

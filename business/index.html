@@ -377,13 +377,15 @@ html[data-tema=linho] .gnav button.on{background:linear-gradient(135deg,#f3e2b8,
 #buscaRes .item b{white-space:normal}
 /* janelas: as 2 colunas sempre com a mesma largura (o campo de data empurrava a coluna e quebrava o rótulo do lado) */
 dialog .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}dialog .grid2>*{min-width:0}dialog input[type=date]{min-width:0;max-width:100%}
+/* 26/12/2026: botão Enviar cobrança nas vendas pendentes */
+.vpix{display:grid;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}.vpix .item,.vpix .item:hover{border:0;border-radius:0;width:100%;background:none!important;box-shadow:none}.vpix .btn{width:auto;margin:0 12px 12px;min-height:46px}@media(min-width:760px){.vpix .btn{justify-self:end;min-width:200px}}
 </style>
 <style id="trava-lateral">html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}</style><style id="regra-tela-fixa">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;overscroll-behavior-x:none}</style></head>
 <body>
 <div id="app"></div>
 <dialog id="dlg"></dialog>
 <div id="toast" class="toast hidden" role="status"></div>
-<script src="abertura.js?v=6b2f547e"></script>
-<script src="app.js?v=6b2f547e"></script>
+<script src="abertura.js?v=6b2f5905"></script>
+<script src="app.js?v=6b2f5905"></script>
 </body>
 </html>
