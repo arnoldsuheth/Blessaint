@@ -134,10 +134,30 @@ async function entrar(fazerPull=true){
  S=merge(S,local);
  if(fazerPull){setSync('busy');try{const r=await pull();S=merge(S,r.state||emptyState());setSync('ok')}catch(e){setSync('off');if(e.status===401||e.status===403)toast('A chave do GitHub venceu. Vá em Ajustes → Trocar chave.')}}
  if(!S){app.innerHTML='<div class="lock"><div class="lock-box"><h2>Sem conexão</h2><p class="sub">Não consegui carregar os dados e não há cópia neste aparelho. Conecte à internet e tente de novo.</p><button class="btn main full" onclick="location.reload()">Tentar de novo</button></div></div>';return}
- await cacheLocal();shell();render();if(fazerPull&&syncState==='ok')virarPreVenda()}
+ await cacheLocal();shell();render();if(fazerPull&&syncState==='ok')doSite()}
+/* 27/12/2026 (Arnold): venda paga no site entra sozinha aqui e baixa o estoque daqui.
+   A bls-loja diz quantas camisas já foram pagas no site; em settings fica quanto já lançamos ('site-vendas'), e só a diferença vira venda.
+   O nome do cliente não passa por aqui (a loja não guarda): está na planilha de vendas. */
+let noSite=false;
+async function doSite(){if(noSite||dlg.open||!S)return;noSite=true;
+ try{const r=await fetch('https://mgqwzaizkllkqqqbbcna.supabase.co/functions/v1/bls-loja',{cache:'no-store'});if(!r.ok)return;const v=await r.json();if(dlg.open)return;const n=lancarSite(v),virou=virarPreVenda(v);
+  if(n||virou){render();toast([n?(n===1?'1 camisa vendida no site foi lançada':n+' camisas vendidas no site foram lançadas')+' em Vendas.':'',virou].filter(Boolean).join(' '))}}
+ catch{}finally{noSite=false}}
+function lancarSite(v){if(!v||!v.vendidos||typeof v.vendidos!=='object')return 0;
+ const reg=S.settings.find(x=>x.id==='site-vendas')||{id:'site-vendas',lancados:{}},ja={...reg.lancados},soma=o=>Object.values(o).reduce((a,b)=>a+b,0),antes=soma(ja),items=[],falta=[],novo=new Map();
+ for(const [nome,g] of Object.entries(v.vendidos))for(const z of SIZES){const k=nome+'|'+z,q=Math.floor(+g?.[z]||0)-(ja[k]||0);if(q<=0)continue;ja[k]=(ja[k]||0)+q;
+  const p=S.products.find(p=>p.name.replace(/^Oversized /i,'').trim()===nome);
+  items.push({productId:p?.id||'',size:z,qty:q,price:p?.price||v.preco||0});
+  if(!p){falta.push(nome+' '+z+' não está cadastrada');continue}
+  const e=novo.get(p.id)||{...p.stock},tem=e[z]||0;if(tem<q)falta.push(nome+' '+z+' estava com '+tem+' no estoque');e[z]=Math.max(0,tem-q);novo.set(p.id,e)}
+ if(!items.length)return 0;
+ novo.forEach((stock,id)=>upsert('products',{...prod(id),stock}));
+ // o número da venda é sempre o mesmo para as mesmas camisas: dois aparelhos abertos juntos não duplicam
+ upsert('sales',{id:'site-'+antes+'-'+soma(ja),date:today(),client:'Cliente do site',channel:'Site',payment:'Link de pagamento',status:'Pago',discount:0,items,notes:('Lançada sozinha. Nome, entrega e frete estão na planilha de vendas.'+(falta.length?' Conferir: '+falta.join('; ')+'.':'')).slice(0,200)});
+ upsert('settings',{...reg,lancados:ja});return items.reduce((a,i)=>a+i.qty,0)}
 /* 24/12/2026 (Arnold): quando as 30 camisas da pré-venda são vendidas no site, o preço das peças daqui também vira o normal */
-async function virarPreVenda(){try{const r=await fetch('https://mgqwzaizkllkqqqbbcna.supabase.co/functions/v1/bls-loja',{cache:'no-store'});if(!r.ok)return;const v=await r.json();if(v.pre!==false||!(v.preco>0))return;
- const c=cfgDrop(),lista=S.products.filter(p=>p.price===c.presale&&p.price<v.preco);if(!lista.length)return;lista.forEach(p=>upsert('products',{...p,price:v.preco}));render();toast('Pré-venda encerrada: preço das camisas agora é '+money(v.preco)+'.')}catch{}}
+function virarPreVenda(v){if(v.pre!==false||!(v.preco>0))return '';
+ const c=cfgDrop(),lista=S.products.filter(p=>p.price===c.presale&&p.price<v.preco);if(!lista.length)return '';lista.forEach(p=>upsert('products',{...p,price:v.preco}));return 'Pré-venda encerrada: preço das camisas agora é '+money(v.preco)+'.'}
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(rotaOk(t)&&t!==tab){tab=t;render();scrollTo(0,0)}});
 function sair(){ls.del(LS.sess);ls.del(LS.cache);location.reload()}
 
@@ -796,7 +816,7 @@ function openDlg(title,body,onSave,onDelete,onOpen,saveLabel){
  if(onOpen)onOpen(f);dlg.showModal()}
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 addEventListener('online',()=>{if(SESS&&syncState==='off')push()});
-document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&SESS&&KEY&&!pushing){try{const r=await pull();S=merge(S,r.state);await cacheLocal();setSync('ok');if(!dlg.open)render()}catch{}}});
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&SESS&&KEY&&!pushing){try{const r=await pull();S=merge(S,r.state);await cacheLocal();setSync('ok');if(!dlg.open)render();doSite()}catch{}}});
 
 /* ---------- início ---------- */
 (async function boot(){
