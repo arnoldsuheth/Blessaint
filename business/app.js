@@ -19,7 +19,7 @@ const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const pl=(n,um,varios)=>n+' '+(Number(n)===1?um:varios); // 12/12/2026: plural certo (1 peça, 2 peças)
 const money=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const toCents=v=>Math.round(Number(String(v).replace(/\./g,'').replace(',','.'))*100)||0;
+const toCents=v=>Math.round(numBR(v)*100)||0; // 28/12/2026: "89.90" virava 8.990,00
 const fromCents=c=>c?(c/100).toFixed(2).replace('.',','):'';
 const dataBR=s=>s?new Date(s+'T12:00:00').toLocaleDateString('pt-BR'):'';
 const mesKey=s=>s.slice(0,7);
@@ -67,9 +67,26 @@ function setSync(s){syncState=s;const el=$('#sync');if(el){el.className='sync '+
 async function pull(){ // devolve {state,sha}; arquivo ainda não criado = {state:null,sha:''}
  try{const j=await gh(DATA_API+'?t='+Date.now());const raw=td.decode(unb64(j.content.replace(/\n/g,'')));return {state:JSON.parse(raw),sha:j.sha}}
  catch(e){if(e.status===404)return {state:null,sha:''};throw e}}
+/* 28/12/2026: este aparelho tem algo que a nuvem ainda não tem? (lançado sem internet, ou fechou antes de enviar) */
+function faltaEnviar(local,nuvem){if(!local||!nuvem)return false;
+ for(const id in local.deleted||{})if((local.deleted[id]||0)>(nuvem.deleted?.[id]||0))return true;
+ for(const k of KINDS){const m=new Map((nuvem[k]||[]).map(x=>[x.id,x.updatedAt||0]));for(const x of local[k]||[])if(!m.has(x.id)||(x.updatedAt||0)>m.get(x.id))return true}
+ return false}
+/* 28/12/2026 (Arnold): camisa do site = peça daqui. Os nomes são diferentes, então a ligação é pelo número da peça (o nome é só reserva). */
+const CAMISA_SITE={'Freedom Preta':['77a944cd329c','Freedom Preta'],'Freedom Bege Escuro':['afc435ff5fe8','Freedom Bege Costeiro'],'Freedom Branca':['10e286824d66','Freedom Branca'],'Freedom Off White':['36ec6bb0394b','Freedom Off-white'],'Another in the Fire':['3f9d1296f35e','Another in the Fire Preta'],'Você Não É Todo Mundo':['7906b51c3ff1','Você Não É Todo Mundo Off-white'],'Nuvens':['1308986eb6f6','Nuvem Branca'],'Blessaint Bege Escuro':['a950fcf5555f','BLESSAINT Bege Costeiro']};
+const pecaDoSite=nome=>{const [id,n]=CAMISA_SITE[nome]||['',nome],lim=x=>x.replace(/^Oversized /i,'').trim();return S.products.find(p=>p.id===id)||S.products.find(p=>lim(p.name)===n)||S.products.find(p=>lim(p.name)===nome)};
+/* O estoque do site segue o daqui: venda direta, entrada ou acerto aqui muda o estoque.json sozinho.
+   O site desconta as vendas dele; por isso soma de volta as que já foram lançadas aqui. */
+const EST_API=`/repos/${OWNER}/${REPO}/contents/estoque.json`;let estOk='',estIndo=false;
+function estoqueDoSite(atual){const ja=S.settings.find(x=>x.id==='site-vendas')?.lancados||{},o={};
+ for(const nome in atual){const p=pecaDoSite(nome);o[nome]=p?Object.fromEntries(SIZES.map(z=>[z,Math.max(0,p.stock?.[z]||0)+(ja[nome+'|'+z]||0)])):atual[nome]}return o}
+async function enviaEstoque(){if(estIndo||!S||!SESS)return;const marca=()=>JSON.stringify([S.products.map(p=>[p.id,p.stock]),S.settings.find(x=>x.id==='site-vendas')?.lancados]);const m=marca();if(m===estOk)return;estIndo=true;
+ try{const j=await gh(EST_API+'?t='+Date.now()),atual=JSON.parse(td.decode(unb64(j.content.replace(/\n/g,'')))),novo=estoqueDoSite(atual);
+  if(JSON.stringify(novo)!==JSON.stringify(atual))await gh(EST_API,{method:'PUT',body:JSON.stringify({message:'Estoque do site atualizado pelo Business',content:b64(te.encode(JSON.stringify(novo,null,1))),sha:j.sha})});
+  estOk=m}catch(e){console.warn('estoque do site: tento de novo na próxima',e)}finally{estIndo=false}}
 async function push(){if(pushing){again=true;return}pushing=true;setSync('busy');
  try{for(let i=0;i<3;i++){const r=await pull();S=merge(S,r.state);await cacheLocal();
-   try{await gh(DATA_API,{method:'PUT',body:JSON.stringify({message:'Atualiza dados do BLESSAINT Business',content:b64(te.encode(JSON.stringify(S,null,1))),...(r.sha?{sha:r.sha}:{})})});setSync('ok');render();return}
+   try{await gh(DATA_API,{method:'PUT',body:JSON.stringify({message:'Atualiza dados do BLESSAINT Business',content:b64(te.encode(JSON.stringify(S,null,1))),...(r.sha?{sha:r.sha}:{})})});setSync('ok');render();enviaEstoque();return}
    catch(e){if(e.status!==409&&e.status!==422)throw e}}
   throw Error('conflito')}
  catch(e){setSync('off');if(e.status===401||e.status===403)toast('A chave do GitHub venceu ou foi removida. Vá em Ajustes → Trocar chave.')}
@@ -132,9 +149,9 @@ function telaSetup(){
 async function entrar(fazerPull=true){
  const c=ls.get(LS.cache);let local=null;if(c&&KEY){try{local=await dec(KEY,c)}catch{}}
  S=merge(S,local);
- if(fazerPull){setSync('busy');try{const r=await pull();S=merge(S,r.state||emptyState());setSync('ok')}catch(e){setSync('off');if(e.status===401||e.status===403)toast('A chave do GitHub venceu. Vá em Ajustes → Trocar chave.')}}
+ if(fazerPull){setSync('busy');try{const r=await pull();S=merge(S,r.state||emptyState());if(faltaEnviar(S,r.state))push();else{setSync('ok');enviaEstoque()}}catch(e){setSync('off');if(e.status===401||e.status===403)toast('A chave do GitHub venceu. Vá em Ajustes → Trocar chave.')}}
  if(!S){app.innerHTML='<div class="lock"><div class="lock-box"><h2>Sem conexão</h2><p class="sub">Não consegui carregar os dados e não há cópia neste aparelho. Conecte à internet e tente de novo.</p><button class="btn main full" onclick="location.reload()">Tentar de novo</button></div></div>';return}
- await cacheLocal();shell();render();if(fazerPull&&syncState==='ok')doSite()}
+ await cacheLocal();shell();render();if(fazerPull&&syncState!=='off')doSite()}
 /* 27/12/2026 (Arnold): venda paga no site entra sozinha aqui e baixa o estoque daqui.
    A bls-loja diz quantas camisas já foram pagas no site; em settings fica quanto já lançamos ('site-vendas'), e só a diferença vira venda.
    O nome do cliente não passa por aqui (a loja não guarda): está na planilha de vendas. */
@@ -146,7 +163,7 @@ async function doSite(){if(noSite||dlg.open||!S)return;noSite=true;
 function lancarSite(v){if(!v||!v.vendidos||typeof v.vendidos!=='object')return 0;
  const reg=S.settings.find(x=>x.id==='site-vendas')||{id:'site-vendas',lancados:{}},ja={...reg.lancados},soma=o=>Object.values(o).reduce((a,b)=>a+b,0),antes=soma(ja),items=[],falta=[],novo=new Map();
  for(const [nome,g] of Object.entries(v.vendidos))for(const z of SIZES){const k=nome+'|'+z,q=Math.floor(+g?.[z]||0)-(ja[k]||0);if(q<=0)continue;ja[k]=(ja[k]||0)+q;
-  const p=S.products.find(p=>p.name.replace(/^Oversized /i,'').trim()===nome);
+  const p=pecaDoSite(nome);
   items.push({productId:p?.id||'',size:z,qty:q,price:p?.price||v.preco||0});
   if(!p){falta.push(nome+' '+z+' não está cadastrada');continue}
   const e=novo.get(p.id)||{...p.stock},tem=e[z]||0;if(tem<q)falta.push(nome+' '+z+' estava com '+tem+' no estoque');e[z]=Math.max(0,tem-q);novo.set(p.id,e)}
@@ -816,7 +833,7 @@ function openDlg(title,body,onSave,onDelete,onOpen,saveLabel){
  if(onOpen)onOpen(f);dlg.showModal()}
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 addEventListener('online',()=>{if(SESS&&syncState==='off')push()});
-document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&SESS&&KEY&&!pushing){try{const r=await pull();S=merge(S,r.state);await cacheLocal();setSync('ok');if(!dlg.open)render();doSite()}catch{}}});
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&SESS&&KEY&&!pushing){try{const r=await pull();S=merge(S,r.state);await cacheLocal();if(faltaEnviar(S,r.state))push();else{setSync('ok');enviaEstoque()}if(!dlg.open)render();doSite()}catch{}}});
 
 /* ---------- início ---------- */
 (async function boot(){
