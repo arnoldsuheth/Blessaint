@@ -400,12 +400,19 @@ dialog .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}dialog .grid2>*{min-
 .item .grow b{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 /* 26/12/2026: valor negativo não quebra o sinal para outra linha */
 .kpi strong{white-space:nowrap}@media(max-width:430px){.kpi strong{font-size:clamp(14px,4.8vw,20px)}}
+/* 30/12/2026 (Arnold): enviar vídeos dentro de Vendas */
+.vz{display:grid;gap:8px;margin-bottom:14px;padding:12px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);max-width:560px}.vz h3{font:700 12px var(--label);letter-spacing:.2em;text-transform:uppercase;color:var(--ouro)}.vz .note{text-align:center;color:var(--muted)}
+.vz-gr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}.vz-c{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:5px;min-width:0;min-height:44px;padding:4px 4px 7px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);text-align:center}
+.vz-c b{font-size:11px;line-height:1.2}.vz-ft{position:relative;display:block;width:100%}.vz-ft img{display:block;width:100%;aspect-ratio:5/4;object-fit:cover;object-position:50% 78%;border-radius:9px;background:#000}.vz-c[data-vz=freedom] img{object-position:50% 84%}
+.vz-c.pronto{border-color:var(--ouro2);box-shadow:0 0 0 2px var(--ouro)}.vz-c.pronto b{color:var(--ouro2)}.vz-c:focus-visible,.vz .btn:focus-visible{outline:2px solid var(--ouro2);outline-offset:2px}
+.vz-c[aria-busy=true] img{opacity:.35}.vz-c[aria-busy=true] .vz-ft::after{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;border-radius:50%;border:2px solid #ffffff40;border-top-color:#ecd7a6;background:#0b0a08cc;box-shadow:0 0 0 5px #0b0a08cc;animation:bbGira .9s linear infinite}
+@media(max-width:350px){.vz-gr{gap:6px}.vz-c{padding-inline:2px}.vz-c b{font-size:9.5px;letter-spacing:-.03em}}
 </style></head>
 <body>
 <div id="app"></div>
 <dialog id="dlg"></dialog>
 <div id="toast" class="toast hidden" role="status"></div>
-<script src="abertura.js?v=6b32e2bd"></script>
-<script src="app.js?v=6b32e2bd"></script>
+<script src="abertura.js?v=6b351c03"></script>
+<script src="app.js?v=6b351c03"></script>
 </body>
 </html>

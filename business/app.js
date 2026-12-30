@@ -99,7 +99,7 @@ function remove(kind,id){S[kind]=S[kind].filter(x=>x.id!==id);S.deleted[id]=Date
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),3200)}
 const ico={envia:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4Z"/>',video:'<rect x="3" y="5" width="13" height="14" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/>',seta:'<path d="M19 12H5m6-6-6 6 6 6"/>',home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',box:'<path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/>',cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.5L21 8H6"/>',doc:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',money:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
  // 12/12/2026: ícones dos módulos novos (mesmo traço fino)
- forn:'<path d="M3 21h18M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5M9 11h1m4 0h1"/>',sacola:'<path d="M5 8h14l-1 12H6Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',etiqueta:'<path d="M3 12V4h8l10 10-8 8Z"/><circle cx="7.5" cy="8.5" r="1.3"/>',agenda:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18M8 15h3m2 0h3"/>',colunas:'<path d="M3 21h18M6 17v-4M11 17V9M16 17v-6M20 17V5"/>',grafico:'<path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 6-7"/>',calc:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h.01M12 18.5h.01M16 18.5h.01"/>',feito:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',prancheta:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M9 10h6M9 14h6M9 18h3"/>',busca:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/>',grade:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',subir:'<path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',ok:'<path d="m5 12 5 5 9-10"/>',apagar:'<path d="M21 5H9l-6 7 6 7h12Z"/><path d="m12 9 6 6m0-6-6 6"/>',link:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'};
+ forn:'<path d="M3 21h18M5 21V8l7-4 7 4v13"/><path d="M9 21v-5h6v5M9 11h1m4 0h1"/>',sacola:'<path d="M5 8h14l-1 12H6Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',etiqueta:'<path d="M3 12V4h8l10 10-8 8Z"/><circle cx="7.5" cy="8.5" r="1.3"/>',agenda:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18M8 15h3m2 0h3"/>',colunas:'<path d="M3 21h18M6 17v-4M11 17V9M16 17v-6M20 17V5"/>',grafico:'<path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 6-7"/>',calc:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h.01M12 18.5h.01M16 18.5h.01"/>',feito:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/>',prancheta:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M9 10h6M9 14h6M9 18h3"/>',busca:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/>',grade:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',baixar:'<path d="M12 4v12m-5-5 5 5 5-5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',subir:'<path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',ok:'<path d="m5 12 5 5 9-10"/>',apagar:'<path d="M21 5H9l-6 7 6 7h12Z"/><path d="m12 9 6 6m0-6-6 6"/>',link:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'};
 const svg=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico[n]}</svg>`;
 const LOGO='../img/logo-business-v3.png';
 function bindPw(root){root.querySelectorAll('[data-pw]').forEach(b=>b.onclick=()=>{const i=root.querySelector('#'+b.dataset.pw);i.type=i.type==='password'?'text':'password'})}
@@ -349,6 +349,7 @@ function itemVenda(s){const n=s.items.reduce((a,i)=>a+i.qty,0);return `<button c
 function vVendas(){const k=mesKey(today());const list=S.sales.filter(s=>filtro.vendas==='mes'?mesKey(s.date)===k:filtro.vendas==='pend'?s.status==='Pendente':true).sort((a,b)=>b.date.localeCompare(a.date)||(b.updatedAt-a.updatedAt));
  return `<h1 class="page">Vendas</h1><p class="lead">Cada venda dá baixa no estoque. Excluir uma venda devolve as peças ao estoque.</p>
  <div class="row" style="margin-bottom:12px"><button class="btn main" data-act="nova-venda">${svg('plus',18)} Nova venda</button></div>
+ ${blocoVideos()}
  <div class="seg">${[['mes','Este mês'],['pend','A receber'],['todas','Todas']].map(([v,l])=>`<button data-seg-vendas="${v}" class="${filtro.vendas===v?'on':''}">${l}</button>`).join('')}</div>
  ${list.length?`<div class="list">${list.map(cartaoVenda).join('')}</div>`:'<div class="empty">Nenhuma venda aqui ainda.</div>'}`}
 // 26/12/2026 (Arnold): lançar venda numa tela só. Escolhe o tamanho uma vez e toca nas fotos.
@@ -784,19 +785,63 @@ function bindMods(m){
 
 /* ---------- vídeos prontos (24/12/2026): enviar o arquivo ou o link da camisa pelo WhatsApp ---------- */
 // pronto:false = ainda sem vídeo aprovado. v = troque ao subir um arquivo novo com o mesmo nome.
-const VIDEOS=[{id:'another',nome:'Another in the Fire',v:3,pronto:true},{id:'freedom',nome:'Freedom',v:3,pronto:true},{id:'bege',nome:'Blessaint Bege Escuro',v:3,pronto:true},{id:'todomundo',nome:'Você Não É Todo Mundo',v:3,pronto:false},{id:'nuvens',nome:'Nuvens',v:3,pronto:true}];
+const VIDEOS=[{id:'another',nome:'Another in the Fire',curto:'Another',v:3,pronto:true},{id:'freedom',nome:'Freedom',curto:'Freedom',v:3,pronto:true},{id:'bege',nome:'Blessaint Bege Escuro',curto:'Bege',v:3,pronto:true},{id:'todomundo',nome:'Você Não É Todo Mundo',curto:'Todo Mundo',v:3,pronto:true},{id:'nuvens',nome:'Nuvens',curto:'Nuvens',v:3,pronto:true}];
 const vidArq={},vidSrc=x=>`videos/${x.id}.mp4?v=${x.v}`,vidLink=x=>'https://www.blessaint.com.br/'+x.id;
 const vidMsg=x=>`Olha a camisa ${x.nome} da BLESSAINT:\n${vidLink(x)}`;
 function vVideos(){return `<h1 class="page">Vídeos prontos</h1><p class="lead">Escolha o vídeo, toque em Enviar vídeo e depois no WhatsApp.</p><div class="vids">${VIDEOS.map(x=>`<section class="card vid" data-vid="${x.id}">${x.pronto?`<video src="${vidSrc(x)}" poster="videos/${x.id}.jpg" preload="none" controls playsinline aria-label="Vídeo ${esc(x.nome)}"></video>`:`<img src="videos/${x.id}.jpg" alt="">`}<div class="vid-t"><b>${esc(x.nome)}</b>${x.pronto?`<button class="btn main full" data-vid-env="${x.id}">Enviar vídeo</button>`:'<p class="note">Falta a música nova. O botão de enviar aparece aqui quando o vídeo ficar pronto.</p>'}<a class="btn full" href="https://wa.me/?text=${encodeURIComponent(vidMsg(x))}" target="_blank" rel="noopener">Enviar link</a></div></section>`).join('')}</div>`}
+// peças comuns: a tela Vídeos prontos e o bloco de Vendas usam as mesmas
+const vidIndo={},vidNovo=(partes,id)=>new File(partes,`BLESSAINT-${id}.mp4`,{type:'video/mp4'});
+// baixa uma vez só e guarda; dois botões pedindo o mesmo vídeo dividem o mesmo download. Só desiste com 90 s sem chegar nada: internet lenta que ainda anda não é cortada
+function pegarVideo(x){return vidArq[x.id]?Promise.resolve(vidArq[x.id]):vidIndo[x.id]||(vidIndo[x.id]=(async()=>{const c=new AbortController();let t;const anda=()=>{clearTimeout(t);t=setTimeout(()=>c.abort(),9e4)};anda();
+ try{const r=await fetch(vidSrc(x),{signal:c.signal});if(!r.ok)throw Error('rede');
+  const partes=[];if(r.body?.getReader){const l=r.body.getReader();for(;;){anda();const {done,value}=await l.read();if(done)break;partes.push(value)}}else{clearTimeout(t);partes.push(await r.blob())}
+  return vidArq[x.id]=vidNovo(partes,x.id)}finally{clearTimeout(t);delete vidIndo[x.id]}})())}
+const aceitaEnvio=files=>!!(navigator.share&&navigator.canShare&&navigator.canShare({files}));
+// devolve: ok, cancelou, toque (o aparelho quer um toque novo), aberto (já tem um envio aberto) ou erro
+async function compartilhar(files){try{await navigator.share({files});return 'ok'}catch(e){return ({AbortError:'cancelou',NotAllowedError:'toque',InvalidStateError:'aberto'})[e?.name]||'erro'}}
+function baixarArq(f){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
 async function enviarVideo(b){const x=VIDEOS.find(v=>v.id===b.dataset.vidEnv);if(!x||b.disabled)return;const volta=()=>{b.disabled=false;b.textContent='Enviar vídeo'};
- try{if(!vidArq[x.id]){b.disabled=true;b.textContent='Preparando o vídeo…';const r=await fetch(vidSrc(x));if(!r.ok)throw Error('rede');vidArq[x.id]=new File([await r.blob()],`BLESSAINT-${x.id}.mp4`,{type:'video/mp4'});volta()}}catch(e){volta();return toast('Não consegui carregar o vídeo. Confira a internet e toque de novo.')}
+ try{if(!vidArq[x.id]){b.disabled=true;b.textContent='Preparando o vídeo…';await pegarVideo(x);volta()}}catch(e){volta();return toast('Não consegui carregar o vídeo. Confira a internet e toque de novo.')}
  const f=vidArq[x.id];
- if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});volta()}catch(e){if(e?.name==='NotAllowedError'){b.textContent='Pronto. Toque para enviar';toast('Vídeo pronto. Toque de novo para escolher o WhatsApp.')}else{volta();if(e?.name!=='AbortError')toast('Não abriu o envio. Tente de novo.')}}return}
- const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);toast('Vídeo baixado. Agora é só anexar no WhatsApp.')}
+ if(aceitaEnvio([f])){const r=await compartilhar([f]);if(r==='toque'){b.textContent='Pronto. Toque para enviar';toast('Vídeo pronto. Toque de novo para escolher o WhatsApp.')}else{volta();if(r==='erro')toast('Não abriu o envio. Tente de novo.')}return}
+ baixarArq(f);toast('Vídeo baixado. Agora é só anexar no WhatsApp.')}
+
+/* 30/12/2026 (Arnold): bloco "Enviar vídeos" dentro de Vendas: todos de uma vez ou uma camisa.
+   O andamento mora em VZ, não no botão: a tela pode ser refeita ou trocada no meio que nada se perde.
+   Fases: prep (baixando), pronto (falta um toque), falhou, escolha (aparelho não envia vários), salvando. Sem fase = parado. */
+const VZ={},vidProntos=()=>VIDEOS.filter(x=>x.pronto),vzLista=k=>vidProntos().filter(x=>k==='todos'||x.id===k);
+function blocoVideos(){const L=vidProntos();return L.length?`<section class="vz" aria-label="Enviar vídeos"><h3>Enviar vídeos</h3><button type="button" class="btn full" data-vz="todos"></button><p class="note" id="vzNota" hidden>Este aparelho não envia todos juntos. Baixe todos ou toque em uma camisa.</p><div class="vz-gr" style="--n:${L.length}">${L.map(x=>`<button type="button" class="vz-c" data-vz="${x.id}"><span class="vz-ft"><img src="videos/${x.id}.jpg" alt=""></span><b></b></button>`).join('')}</div></section>`:''}
+function pintarVz(){const n=vidProntos().length;document.querySelectorAll('[data-vz]').forEach(b=>{const k=b.dataset.vz,e=VZ[k]||{},f=e.f||'',ocupado=f==='prep'||f==='salvando';
+  b.setAttribute('aria-busy',ocupado);b.classList.toggle('pronto',f==='pronto');
+  if(k==='todos'){b.classList.toggle('main',f==='pronto');$('#vzNota').hidden=!(f==='escolha'||e.baixar);
+   b.innerHTML=svg(f==='escolha'||e.baixar?'baixar':'envia',18)+`<span>${f==='prep'?`Preparando ${e.n} de ${n}…`:f==='salvando'?'Baixando…':f==='pronto'?'Pronto. Toque para enviar':f==='falhou'?`Tentar de novo (${e.n} de ${n})`:f==='escolha'?'Baixar todos os vídeos':'Todos os vídeos'}</span>`}
+  else{const x=VIDEOS.find(v=>v.id===k);b.querySelector('b').textContent=f==='pronto'?'Enviar':f==='falhou'?'De novo':x.curto;
+   b.setAttribute('aria-label',(f==='prep'?'Preparando o vídeo ':f==='falhou'?'Tentar de novo o vídeo ':'Enviar vídeo ')+x.nome)}})}
+async function enviarVz(k){const L=vzLista(k),antes=VZ[k]||{},todos=k==='todos';
+ if(!L.length||antes.f==='prep'||antes.f==='salvando')return;
+ if(antes.f==='escolha'&&Date.now()-antes.t<600)return; // toque duplo não pode virar download sem querer
+ const baixar=antes.f==='escolha'||!!antes.baixar,poe=(f,n)=>{if(f)VZ[k]={f,n,baixar:baixar&&f!=='escolha',t:Date.now()};else delete VZ[k];pintarVz()};
+ // pergunta antes de gastar internet: o aparelho aceita essa quantidade de vídeos?
+ if(todos&&!baixar&&!aceitaEnvio(L.map(x=>vidNovo(['0'],x.id))))return poe('escolha');
+ let baixou=false;
+ try{for(let i=0;i<L.length;i++)if(!vidArq[L[i].id]){baixou=true;poe('prep',i+1);await pegarVideo(L[i])}}
+ catch(e){poe('falhou',L.filter(x=>vidArq[x.id]).length);return toast('A internet falhou. Toque de novo.')}
+ const arqs=L.map(x=>vidArq[x.id]);
+ if(baixar){poe('salvando');for(const f of arqs){baixarArq(f);await new Promise(r=>setTimeout(r,700))}poe('escolha');return toast('Baixados. Anexe no WhatsApp.')}
+ if(!aceitaEnvio(arqs)){if(todos)return poe('escolha');poe();baixarArq(arqs[0]);return toast('Baixado. Anexe no WhatsApp.')}
+ poe('pronto');
+ // saiu de Vendas, abriu uma venda ou trocou de app durante o download: não abre nada por cima, só deixa pronto
+ if(baixou&&(tab!=='vendas'||dlg.open||document.hidden))return toast(todos?'Vídeos prontos em Vendas.':'Vídeo pronto em Vendas.');
+ const r=await compartilhar(arqs);
+ if(r==='aberto')return;
+ if(r==='toque'&&antes.f!=='pronto')return toast('Pronto. Toque de novo.');
+ if(r==='ok'||r==='cancelou')return poe();
+ poe(todos?'escolha':'');toast(todos?'Não abriu o envio.':'Não abriu o envio. Tente de novo.')}
 
 /* ---------- ligações ---------- */
 function bindMain(m){
  m.querySelectorAll('[data-vid-env]').forEach(b=>b.onclick=()=>enviarVideo(b));
+ m.querySelectorAll('[data-vz]').forEach(b=>b.onclick=()=>enviarVz(b.dataset.vz));if(m.querySelector('.vz'))pintarVz();
  m.querySelectorAll('.vid video').forEach(v=>v.onplay=()=>m.querySelectorAll('.vid video').forEach(o=>o!==v&&o.pause()));
  m.querySelectorAll('[data-cor-foto]').forEach(r=>r.onclick=e=>{if(e.target.closest('button'))return;const img=r.closest('.modelo').querySelector('[data-foto]');if(r.dataset.corFoto)img.src=r.dataset.corFoto;r.closest('tbody').querySelectorAll('tr').forEach(x=>x.classList.toggle('sel',x===r))});
  m.querySelectorAll('[data-go]').forEach(b=>b.onclick=e=>{e.stopPropagation();let [t,f]=b.dataset.go.split(':');let mes='';if(t.includes('@'))[t,mes]=t.split('@');if(t==='vendas'&&f)filtro.vendas=f;if(t==='financas')filtro.fin=mes||mesKey(today());tab=t;history.replaceState(null,'','#'+tab);render();scrollTo(0,0)});
